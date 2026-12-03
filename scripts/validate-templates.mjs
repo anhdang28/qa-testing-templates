@@ -1,0 +1,80 @@
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
+
+const root = process.cwd();
+
+const requiredTemplates = [
+  '01-planning-and-strategy/test-strategy.md',
+  '01-planning-and-strategy/test-plan.md',
+  '01-planning-and-strategy/stakeholder-qa-log.md',
+  '02-test-design/test-scenario.md',
+  '02-test-design/test-case.md',
+  '02-test-design/test-checklist.md',
+  '03-defect-and-execution/bug-report.md',
+  '04-reporting/manual-test-report.md',
+  '04-reporting/automation-test-report.md',
+  '04-reporting/performance-test-report.md',
+  '04-reporting/test-completion-report.md',
+];
+
+const requiredPatterns = [
+  { label: 'ISTQB / ISO reference', regex: /ISTQB|ISO\/IEC/i },
+  { label: 'Copy-paste template section', regex: /##\s+1\.\s+Mẫu Template Chuẩn/i },
+  { label: 'Concrete example section', regex: /##\s+2\.\s+Ví Dụ Thực Tế/i },
+  { label: 'Best practices / anti-patterns section', regex: /Best Practices/i },
+  { label: 'SDLC & team size fit section', regex: /Phù Hợp Với Mô Hình SDLC/i },
+  { label: 'Self-review checklist section', regex: /Checklist Tự Review/i },
+];
+
+let errors = 0;
+
+for (const relPath of requiredTemplates) {
+  const fullPath = resolve(root, relPath);
+  if (!existsSync(fullPath)) {
+    console.error(`MISSING TEMPLATE: ${relPath}`);
+    errors += 1;
+    continue;
+  }
+  const content = readFileSync(fullPath, 'utf8');
+  for (const { label, regex } of requiredPatterns) {
+    if (!regex.test(content)) {
+      console.error(`MISSING SECTION (${label}) in ${relPath}`);
+      errors += 1;
+    }
+  }
+}
+
+function walkMarkdown(dir) {
+  let files = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === '.git' || entry.name === 'node_modules') continue;
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) files = files.concat(walkMarkdown(full));
+    else if (entry.name.endsWith('.md')) files.push(full);
+  }
+  return files;
+}
+
+const mdFiles = walkMarkdown(root);
+let linksChecked = 0;
+
+for (const file of mdFiles) {
+  const text = readFileSync(file, 'utf8');
+  for (const [, , href] of text.matchAll(/\[([^\]]+)\]\(([^)]+)\)/g)) {
+    if (href.startsWith('http://') || href.startsWith('https://') || href.startsWith('#')) continue;
+    linksChecked += 1;
+    const clean = href.split('#')[0];
+    const target = resolve(dirname(file), clean);
+    if (!existsSync(target)) {
+      console.error(`BROKEN LINK: ${relative(root, file)} -> ${href}`);
+      errors += 1;
+    }
+  }
+}
+
+if (errors > 0) {
+  console.error(`Validation failed with ${errors} error(s).`);
+  process.exit(1);
+}
+
+console.log(`PASS: ${requiredTemplates.length} templates verified (all 6 required sections), ${mdFiles.length} markdown files, ${linksChecked} internal links OK.`);
