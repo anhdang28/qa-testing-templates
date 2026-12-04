@@ -1,7 +1,7 @@
 # Template: Test Plan (Kế Hoạch Kiểm Thử)
 
 > **Chuẩn tham chiếu:** ISTQB CTFL v4.0.1 (Chương 5.1 — Test Planning) · ISO/IEC/IEEE 29119-3 (Project / Release Test Plan).  
-> **Mục đích:** Lập kế hoạch hành động **cụ thể cho một dự án, release hoặc epic lớn** — chốt phạm vi (`In-Scope` / `Out-of-Scope`), rủi ro, lịch trình, môi trường, nhân lực, tiêu chí Entry/Exit và kế hoạch dự phòng (Contingency).
+> **Khi nào template này cứu bạn?** Trước ngày Go-Live 2 tiếng, bỗng có người hỏi *"Ủa em chưa test hoàn tiền trên app mobile à?"* trong khi tính năng đó vốn không nằm trong đợt release này. Một bản **Test Plan** sắc gọn chốt rõ `In-Scope / Out-of-Scope`, rủi ro, lịch trình và tiêu chí Go/No-Go sẽ giúp bạn bảo vệ đội QA khỏi "scope creep" và những cuộc tranh cãi phút chót.
 
 > [!IMPORTANT]
 > Theo ISTQB, **Test Planning không phải việc làm một lần rồi cất tủ** — Test Plan là tài liệu sống (*living document*), được cập nhật khi scope thay đổi, rủi ro mới xuất hiện hoặc tiến độ thực tế lệch kế hoạch.

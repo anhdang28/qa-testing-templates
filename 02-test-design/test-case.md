@@ -1,7 +1,7 @@
 # Template: Test Case (Ca Kiểm Thử Chi Tiết & Gọn Nhẹ)
 
 > **Chuẩn tham chiếu:** ISTQB CTFL v4.0.1 (Chương 4 — Test Analysis & Design: EP, BVA, Decision Table, State Transition; ISO/IEC/IEEE 29119-3 Low-Level Test Case).  
-> **Mục đích:** Cung cấp **bộ hướng dẫn có thể lặp lại chính xác (reproducible)** gồm điều kiện đầu, dữ liệu đầu vào cụ thể, từng bước thực hiện, **Expected Result có nguồn hợp đồng** và **Oracle độc lập (Post-condition)** để kiểm chứng side effect.
+> **Khi nào template này cứu bạn?** Khi đồng đội nghỉ phép hoặc khách hàng yêu cầu tái hiện lại đúng bài test thanh toán từ 3 tháng trước — nhưng tờ ghi chú cũ chỉ viết vỏn vẹn *"Nhập dữ liệu hợp lệ → OK"*. Một **Test Case tốt** giúp bất kỳ QA nào đọc lên là chạy lại được ngay không cần đoán, đồng thời kiểm chứng đến tận **side effect ở DB / tồn kho / ledger**.
 
 > [!IMPORTANT]
 > **Nguyên tắc chống "xanh giả" của QA Middle/Senior:** Một Test Case API/Nghiệp vụ **KHÔNG BAO GIỜ** chỉ ghi Expected Result là *"Hệ thống trả 201 Created"* hay *"Hiện thông báo thành công"*. Luôn ghi rõ **trạng thái cuối của dữ liệu** (số lượng đơn, tồn kho trước/sau, bản ghi ledger) và **bước Cleanup/Teardown**.
@@ -95,6 +95,19 @@ Thay vì viết 8 Test Case dài dòng lặp đi lặp lại cùng một cấu t
 | `ORD-BVA-03` | `1` | Valid min boundary | `200 OK` | `201 Created`, `total = 120000` | 1 order, stock `2 → 1` |
 | `ORD-BVA-04` | `2` | Valid max boundary (`= stock`) | `200 OK` | `201 Created`, `total = 240000` | 1 order, stock `2 → 0` |
 | `ORD-BVA-05` | `3` | Invalid max+1 (`stock + 1`) | `200 OK` *(chưa trừ kho)* | `409 insufficient_stock` | **0 order**, stock vẫn `2` |
+
+### Ví dụ C — Ma Trận Truy Vết Yêu Cầu (Requirement Traceability Matrix — RTM, ISTQB 1.4.4)
+
+RTM nối thẳng từ **Yêu cầu kinh doanh → Kịch bản → Test Case → Automation → Bug**, giúp trả lời trong 10 giây: *"Nếu Dev sửa logic `REQ-102`, ta phải chạy lại đúng những case nào?"*
+
+| Req ID | Mô tả yêu cầu | Scenario | Test Case IDs | Automation Spec | Defect phát hiện | Trạng thái (`v2.4.0-rc2`) |
+| --- | --- | --- | --- | --- | --- | :---: |
+| `REQ-101` | Đặt đơn nhiều sản phẩm, tính tổng & trừ kho | `TS-CHK-01` | `ORD-01`, `ORD-BVA-01..05` | `tests/orders.spec.ts` | — | `VERIFIED` |
+| `REQ-102` | Chống tạo trùng đơn khi retry cùng key | `TS-CHK-02`, `TS-CHK-03` | `ORD-IDEM-01`, `ORD-IDEM-02` | `tests/orders.spec.ts` + `UI-02` | `BUG-2408` *(Closed)* | `VERIFIED` |
+| `REQ-103` | Không oversell khi 2 buyer tranh kho cuối | `TS-CHK-04` | `INV-RACE-01` | `tests/concurrency.spec.ts` | — | `VERIFIED` |
+| `REQ-104` | Bảo mật BOLA & chống sửa giá từ client | `TS-CHK-05` | `AUTH-BOLA-01/02`, `ORD-SEC-01` | `tests/auth.spec.ts` + `orders.spec.ts` | — | `VERIFIED` |
+| `REQ-105` | Xác thực HMAC & chống lặp webhook ví ABC | `TS-CHK-06` | `PAY-WEBHOOK-03` | `tests/webhook.spec.ts` | — | `VERIFIED` |
+| `REQ-106` | Hiển thị lỗi rõ khi backend `503` / mạng chậm | `TS-CHK-07` | `UI-07`, `UI-08`, `EXP-01` | `tests/ui/errors.spec.js` *(mock)* | `BUG-2412` *(Deferred)* | `VERIFIED (with P2)` |
 
 ---
 

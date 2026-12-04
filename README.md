@@ -75,6 +75,12 @@ flowchart LR
 - **Tư duy Performance & Observability bài bản:** Dùng Percentiles (`p95/p99`) đối chiếu SLO đã chốt, kết hợp dữ liệu Client-side + Server-side (DB lock/pool) và kiểm tra chính Load Generator không bị nghẽn.
 - **Bảo mật dữ liệu (Secret & PII Hygiene):** Mọi mẫu Bug Report, Trace, cURL và Report đều quy định che `<REDACTED>` cho token, mật khẩu và thông tin cá nhân khách hàng.
 
+### 3 Hiểu Lầm Phổ Biến Về Tài Liệu QA (Và Cách Repo Này Giải Quyết)
+
+1. **"Làm Agile thì khỏi cần viết tài liệu!"** → *Sai.* Agile không cấm tài liệu — Agile ghét tài liệu **nặng nề, lỗi thời và không ai đọc**. Một bản Q&A Log gọn, 10 dòng Test Scenario duyệt đầu sprint hay 1 Release Checklist 20 mục chỉ tốn 30 phút nhưng cứu cả team khỏi hàng giờ cãi nhau cuối sprint.
+2. **"Cứ báo 98% PASS là yên tâm Go-Live!"** → *Nguy hiểm.* Nếu 2% thất bại rơi đúng vào luồng thanh toán P0 hoặc 15% trong số "PASS" thực chất là `Flaky (Retry-Pass)`, con số 98% đang đánh lừa lãnh đạo. Mọi mẫu report trong repo đều ép tách rõ theo **Ưu tiên (P0/P1/P2)** và **First-Pass vs Flaky**.
+3. **"Cóp đại template 10 trang trên mạng về điền cho đủ ô!"** → *Phản tác dụng.* Mỗi mô hình (Startup Solo QA vs Agile 5 QA vs Fintech Enterprise) có khẩu vị tài liệu khác nhau — hãy mở ngay [Ma trận chọn Template theo SDLC & Quy mô Team](guides/sdlc-and-team-size-matrix.md) để chọn đúng thứ team bạn thực sự cần.
+
 ---
 
 ## Kiểm Chứng Tự Động Cấu Trúc Repo

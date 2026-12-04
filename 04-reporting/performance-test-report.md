@@ -1,7 +1,7 @@
 # Template: Performance Test Report (Báo Cáo Kiểm Thử Hiệu Năng)
 
 > **Chuẩn tham chiếu:** ISTQB CTFL v4.0.1 (Non-functional Testing — ISO/IEC 25010 Performance Efficiency) · ISTQB CT-PT (Performance Testing Syllabus).  
-> **Mục đích:** Đánh giá khách quan khả năng đáp ứng **SLO / SLA đã thỏa thuận** dưới mô hình tải xác định (Load / Stress / Spike / Soak), chỉ rõ điểm nghẽn tài nguyên (CPU, Memory, DB Lock, Connection Pool) và đưa ra khuyến nghị kỹ thuật cụ thể trước khi Go-Live hoặc chạy chiến dịch cao điểm.
+> **Khi nào template này cứu bạn?** Toàn bộ Functional Test đều xanh mướt, nhưng đến đúng 00:00 Flash Sale có 150 khách bấm Checkout cùng giây thì hệ thống sập `503` vì nghẽn Database Connection Pool. **Performance Test Report** giúp bạn chứng minh năng lực chịu tải bằng số liệu biết nói (`p95/p99`, RPS, DB Lock) và chỉ thẳng nút cổ chai cho Backend tối ưu trước ngày mở bán.
 
 > [!IMPORTANT]
 > **Nguyên tắc sống còn của QA Performance (Middle / Senior):**

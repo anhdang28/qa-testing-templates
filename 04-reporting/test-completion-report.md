@@ -1,7 +1,7 @@
 # Template: Test Completion / Release Summary Report (Báo Cáo Tổng Kết & Quyết Định Go/No-Go)
 
 > **Chuẩn tham chiếu:** ISTQB CTFL v4.0.1 (Chương 5.3.2 — Test Completion Report) · ISO/IEC/IEEE 29119-3 (Test Completion Report).  
-> **Mục đích:** Cung cấp bức tranh **toàn diện, khách quan và trung thực nhất** ở thời điểm kết thúc kiểm thử — tổng hợp toàn bộ kết quả **Manual + Automation + Performance + Security/DB**, đánh giá **Exit Criteria**, liệt kê minh bạch **Rủi ro còn lại (Residual Risks)** và đưa ra **Khuyến nghị QA (`GO` / `GO WITH RISKS` / `NO-GO`)** cho Release Owner ra quyết định cuối cùng.
+> **Khi nào template này cứu bạn?** Ngày Go-Live đang tới gần, sếp cần biết *"Lên sóng được chưa, còn rủi ro gì không?"* chỉ trong 2 phút đọc. **Test Completion Report** là bản tổng kết công tâm nhất của QA — gom gọn Manual, Automation, DB và Performance vào một bức tranh duy nhất, nói thẳng điều đã kiểm được, điều **chưa** kiểm được và phương án giữ an toàn sau khi bật cho người dùng.
 
 > [!IMPORTANT]
 > **Tư duy QA Lead / Senior theo chuẩn ISTQB:**
@@ -87,7 +87,9 @@
 | Performance SLO (`POST /orders`) | `p95 < 400ms`, `err < 0.5%` ở 150 RPS | Sau tách DB lock: **`p95 = 215ms`**, **`err = 0.08%`** | ✅ Đạt |
 | DB Migration & Reconciliation | 0 mismatch trên bản sao Staging | Migration `002` PASS, 0 dòng lệch `orders ↔ items ↔ payments` | ✅ Đạt |
 
-#### 2. Tổng hợp kết quả đa tầng
+#### 2. Tổng hợp kết quả đa tầng & Độ phủ yêu cầu
+
+- **Requirement Coverage (`REQ-101..106`, mẫu số cố định `N = 6`):** Đã thiết kế đầy đủ **`6/6` (`D/N`)** · Đã tự động hóa **`5/6` (`A/N`)** *(trừ `REQ-106` kiểm tra UX thủ công)* · Đã kiểm chứng có bằng chứng mới trên `v2.4.0-rc2` **`6/6` (`V/N`)**. Câu hỏi chặn `QA-04` đã được PO & đối tác chốt giữ trạng thái `CANCELLED` và kích hoạt luồng hoàn tiền tự động.
 
 | Loại kiểm thử | Executed | Passed | Flaky | Failed | Blocked / Not Run | Ghi chú |
 | --- | :---: | :---: | :---: | :---: | :---: | --- |

@@ -19,6 +19,7 @@ const requiredTemplates = [
 
 const requiredPatterns = [
   { label: 'ISTQB / ISO reference', regex: /ISTQB|ISO\/IEC/i },
+  { label: 'Real-world opening hook', regex: /Khi nào template này cứu bạn\?/i },
   { label: 'Copy-paste template section', regex: /##\s+1\.\s+Mẫu Template Chuẩn/i },
   { label: 'Concrete example section', regex: /##\s+2\.\s+Ví Dụ Thực Tế/i },
   { label: 'Best practices / anti-patterns section', regex: /Best Practices/i },
@@ -59,14 +60,30 @@ const mdFiles = walkMarkdown(root);
 let linksChecked = 0;
 
 for (const file of mdFiles) {
+  const rel = relative(root, file);
   const text = readFileSync(file, 'utf8');
+
+  // Verify balanced markdown code fences (```)
+  const fences = text.match(/^```/gm) || [];
+  if (fences.length % 2 !== 0) {
+    console.error(`UNBALANCED CODE FENCE in ${rel} (${fences.length} fences)`);
+    errors += 1;
+  }
+
+  // Verify no unfinished placeholders outside intentional template fields
+  if (/\b(TODO|FIXME|TBD)\b/.test(text)) {
+    console.error(`UNFINISHED PLACEHOLDER (TODO/FIXME/TBD) in ${rel}`);
+    errors += 1;
+  }
+
+  // Verify all relative links resolve to existing files
   for (const [, , href] of text.matchAll(/\[([^\]]+)\]\(([^)]+)\)/g)) {
     if (href.startsWith('http://') || href.startsWith('https://') || href.startsWith('#')) continue;
     linksChecked += 1;
     const clean = href.split('#')[0];
     const target = resolve(dirname(file), clean);
     if (!existsSync(target)) {
-      console.error(`BROKEN LINK: ${relative(root, file)} -> ${href}`);
+      console.error(`BROKEN LINK: ${rel} -> ${href}`);
       errors += 1;
     }
   }
@@ -77,4 +94,4 @@ if (errors > 0) {
   process.exit(1);
 }
 
-console.log(`PASS: ${requiredTemplates.length} templates verified (all 6 required sections), ${mdFiles.length} markdown files, ${linksChecked} internal links OK.`);
+console.log(`PASS: ${requiredTemplates.length} templates verified (all 7 quality checks), ${mdFiles.length} markdown files, ${linksChecked} internal links OK.`);

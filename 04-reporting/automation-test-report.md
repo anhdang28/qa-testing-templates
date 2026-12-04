@@ -1,7 +1,7 @@
 # Template: Automation Test Execution Report (Báo Cáo Kiểm Thử Tự Động & CI/CD)
 
 > **Chuẩn tham chiếu:** ISTQB CTFL v4.0.1 (Chương 5.3 — Test Monitoring & Control, Chương 6 — Test Automation Reporting).  
-> **Mục đích:** Diễn giải **ý nghĩa kỹ thuật** đằng sau kết quả chạy CI/CD (Playwright, Newman, Jest/Pytest...) — tách bạch rõ **Product Bug vs Test Bug vs Flaky (Retry-Pass) vs Environment Issue**, theo dõi xu hướng độ ổn định thay vì chỉ dán ảnh chụp màn hình dấu tick xanh/đỏ.
+> **Khi nào template này cứu bạn?** Sáng thứ Hai mở Slack thấy CI Nightly đỏ rực 6 test — cả team hoang mang không biết code mới làm hỏng sản phẩm hay chỉ do Staging lag. **Automation Test Report** biến những con số khô khan của CI thành kết luận hành động rõ ràng: lỗi nào là Product Bug cần chặn merge, lỗi nào là Flaky cần mở ticket điều tra, và phần nào đang dùng Mock chứ chưa chạm backend thật.
 
 > [!WARNING]
 > **Quy tắc bất biến của QA Automation Middle / Senior:**

@@ -1,7 +1,7 @@
 # Template: Bug Report (Báo Cáo Lỗi Chuẩn ISTQB)
 
 > **Chuẩn tham chiếu:** ISTQB CTFL v4.0.1 (Chương 5.5 — Defect Management) · ISO/IEC/IEEE 29119-3 (Incident Report).  
-> **Mục đích:** Cung cấp đầy đủ thông tin khách quan, tái hiện được ngay ở lần thử đầu tiên để Dev **không mất thời gian hỏi lại** và PM có đủ căn cứ đánh giá mức độ ảnh hưởng kinh doanh.
+> **Khi nào template này cứu bạn?** Khi Dev đóng ticket của bạn với dòng chữ *"Works on my machine"* vì báo cáo thiếu bước, thiếu dữ liệu hoặc thiếu Request ID. Một **Bug Report chuẩn Senior QA** nói chuyện bằng bằng chứng sắc nét (cURL, DB query, timestamp, trace đã che secret) để Dev đọc xong là tái hiện được ngay trong 1 phút.
 
 > [!IMPORTANT]
 > **Nguyên tắc vàng của QA Middle / Senior khi viết Bug Report:**

@@ -1,7 +1,7 @@
 # Template: Test Checklist (Danh Mục Kiểm Nhanh Theo Rủi Ro)
 
 > **Chuẩn tham chiếu:** ISTQB CTFL v4.0.1 (Chương 4.4.3 — Checklist-Based Testing).  
-> **Mục đích:** Cung cấp danh mục kiểm tra **nhanh, cô đọng, độ phủ rộng** gồm các câu hỏi/điều kiện quan trọng cần rà soát trong các đợt **Smoke, Regression, Release Readiness, Security hoặc Cross-Browser** — nơi tốc độ và sự sắc bén của QA quan trọng hơn văn bản từng bước chi tiết.
+> **Khi nào template này cứu bạn?** Chỉ còn 90 phút nữa là đóng gói bản release nóng, không kịp chạy hết 200 test case dài lê thê nhưng bạn tuyệt đối không được để lọt lỗi chết người (lộ token, BOLA, quên bật Feature Flag, hỏng responsive mobile). **Test Checklist** giống danh sách kiểm tra trước giờ cất cánh của phi công — ngắn, sắc và bám sát những bài học xương máu của sản phẩm.
 
 > [!TIP]
 > Theo **ISTQB CTFL v4.0.1**, Checklist-based testing hoạt động hiệu quả nhất khi các mục được **xây dựng từ kinh nghiệm, lịch sử bug cũ và rủi ro thực tế** — đồng thời phải được **cập nhật định kỳ** (thêm các lỗi mới từng lọt production, bỏ các mục đã lỗi thời hoặc đã có automation gate bảo vệ vững chắc).

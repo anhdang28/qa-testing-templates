@@ -1,7 +1,7 @@
 # Template: Manual Test Execution / Progress Report (Báo Cáo Kiểm Thử Thủ Công)
 
 > **Chuẩn tham chiếu:** ISTQB CTFL v4.0.1 (Chương 5.3 — Test Progress Report: *Monitoring & Control*).  
-> **Mục đích:** Cập nhật minh bạch **tiến độ thực thi thủ công theo ngày / theo Sprint / theo Cycle**, nêu rõ tỷ lệ thực thi, danh sách lỗi đang chặn, các case `BLOCKED`/`NOT RUN` và rủi ro cần sự hỗ trợ của PM/Dev ngay lập tức.
+> **Khi nào template này cứu bạn?** Giữa chu kỳ test, PM hỏi *"Tình hình sao rồi em, thứ Sáu này release kịp không?"*. Nếu chỉ trả lời cảm tính *"Dạ cũng tạm ổn, còn mấy lỗi nhẹ thôi"*, rủi ro sẽ nổ ngay sát giờ G. **Manual Test Report** cho cả team thấy rõ bức tranh thật trong 30 giây: đã test tới đâu, đang kẹt ở đâu và cần ai gỡ rối ngay hôm nay.
 
 > [!NOTE]
 > **Phân biệt Manual Test Progress Report vs [Test Completion Report](test-completion-report.md):**
@@ -64,8 +64,8 @@
 - **Trạng thái tổng thể:** `🟡 AT RISK` *(Có 1 lỗi P0 đang fix và 3 case webhook bị block chờ sandbox ví ABC).*
 
 #### 1. Executive Summary
-- Đã thực thi **34/42** test cases (**81%**), trong đó **29 PASS**, **2 FAIL**, **3 BLOCKED** và **8 NOT RUN**.
-- Phát hiện 1 lỗi **P0 (`BUG-2408`)** retry checkout tạo trùng đơn & âm tồn kho — Dev đã nhận và dự kiến đẩy bản vá trước `11:00` ngày `2026-12-04`.
+- Đã thực thi **32/42** test cases (**76.2%**), trong đó **30 PASS**, **2 FAIL**, **3 BLOCKED** và **7 NOT RUN**.
+- Phát hiện 1 lỗi **P0 (`BUG-2408`)** retry checkout tạo trùng đơn & âm tồn kho — Dev đã nhận và dự kiến đẩy bản vá `v2.4.0-rc2` trước `11:00` ngày `2026-12-04`.
 - **Cần hỗ trợ:** `@PO-Minh` chốt gấp câu hỏi `QA-04` (race giữa Hủy đơn và Webhook `PAID`) và `@DevOps` mở lại whitelist IP Staging tới Sandbox ví ABC để gỡ 3 case `BLOCKED`.
 
 #### 2. Bảng Tiến Độ Thực Thi
@@ -73,11 +73,11 @@
 | Ưu tiên | Planned | Executed | Passed | Failed | Blocked | Not Run | % Executed | % Pass / Executed |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **P0** | 18 | 15 | 14 | 1 | 3 | 0 | 83.3% | 93.3% |
-| **P1** | 16 | 13 | 12 | 1 | 0 | 3 | 81.3% | 92.3% |
-| **P2** | 8 | 6 | 3 | 0 | 0 | 5* | 75.0% | 100%* |
-| **Tổng** | **42** | **34** | **29** | **2** | **3** | **8** | **81.0%** | **85.3%** |
+| **P1** | 16 | 13 | 13 | 0 | 0 | 3 | 81.3% | 100.0% |
+| **P2** | 8 | 4 | 3 | 1 | 0 | 4* | 50.0% | 75.0% |
+| **Tổng** | **42** | **32** | **30** | **2** | **3** | **7** | **76.2%** | **93.8%** |
 
-*\*Ghi chú minh bạch: 5 case P2 còn lại là kiểm tra giao diện trên tablet, dự kiến chạy ở Cycle 2 sau khi P0/P1 ổn định.*
+*\*Ghi chú minh bạch: `Executed = Passed + Failed = 32`; tổng `Passed (30) + Failed (2) + Blocked (3) + Not Run (7) = 42 (100% Planned)`. 4 case P2 chưa chạy thuộc kiểm tra hiển thị trên tablet, sẽ hoàn tất ở Cycle 2 sau khi P0 ổn định.*
 
 #### 3. Exploratory Session & Open Defects
 - **Exploratory `EXP-01` (30 phút — Checkout trên Slow 3G & 2 tab):** Phát hiện `BUG-2412 (Medium / P2)` nút "Đặt hàng" thiếu trạng thái loading spinner khi mạng chậm.

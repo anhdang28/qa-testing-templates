@@ -1,7 +1,7 @@
 # Template: Test Scenario (Kịch Bản Kiểm Thử & Exploratory Charter)
 
 > **Chuẩn tham chiếu:** ISTQB CTFL v4.0.1 (Chương 1.4 — Test Analysis: *Test Conditions & High-Level Test Cases*, Chương 4.4 — Exploratory Testing).  
-> **Mục đích:** Mô tả **"Cần kiểm thử cái gì?" (WHAT to test)** ở mức bức tranh tổng thể theo hành trình người dùng và rủi ro nghiệp vụ — giúp PO, Dev và QA duyệt nhanh độ phủ **trước khi** mất công viết chi tiết hàng chục [Test Case](test-case.md).
+> **Khi nào template này cứu bạn?** Bạn từng mất 2 ngày viết 80 Test Case chi tiết, rồi đến buổi review PO bảo *"luồng này đổi rồi em ơi"* chưa? **Test Scenario** giúp bạn phác nhanh bức tranh **"Cần kiểm thử cái gì?" (WHAT)** trong 15 phút để PO và Dev duyệt độ phủ trước — đỡ tốn công viết lại và lộ ngay các nhánh rủi ro bị sót.
 
 > [!NOTE]
 > **Phân biệt nhanh Scenario vs Test Case vs Checklist:**
@@ -63,7 +63,7 @@
 - **Explore:** Luồng giỏ hàng và nút Đặt hàng trên MiniShop Web UI (`http://staging.../checkout`).
 - **With:** 2 tab Chrome đăng nhập cùng user `U-101`, DevTools throttling **Slow 3G**, phím `Tab/Enter`, thao tác `F5/Back` giữa lúc request đang pending.
 - **To discover:** Trùng `intentKey` khi sửa giỏ ở tab 2, mất giỏ sau reload, nút Đặt hàng bị vô hiệu hóa vĩnh viễn khi gặp lỗi mạng.
-- **Timebox:** 30 phút · **Kết quả:** Phát hiện 1 lỗi UX (nút "Đặt hàng" không hiện trạng thái loading khi mạng Slow 3G → khách dễ bấm 3–4 lần) → mở ticket `MS-412 (Medium / P2)`.
+- **Timebox:** 30 phút · **Kết quả:** Phát hiện 1 lỗi UX (nút "Đặt hàng" không hiện trạng thái loading khi mạng Slow 3G → khách dễ bấm 3–4 lần) → mở ticket `BUG-2412 (Medium / P2)`.
 
 ---
 

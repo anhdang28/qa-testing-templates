@@ -1,7 +1,7 @@
 # Template: Stakeholder Q&A Log (Bảng Làm Rõ Yêu Cầu Giữa QA & Stakeholder)
 
 > **Chuẩn tham chiếu:** ISTQB CTFL v4.0.1 (Chương 3 — Static Testing / Early Review & Chương 4 — Test Basis Analysis).  
-> **Mục đích:** Ghi nhận có hệ thống toàn bộ **điểm mơ hồ, mâu thuẫn, thiếu edge case và giả định (Assumptions)** mà QA phát hiện khi đọc PRD/Spec/Figma/API Contract — buộc PO, BA, Dev và đối tác chốt câu trả lời **trước khi code & trước khi viết expected result**.
+> **Khi nào template này cứu bạn?** Khi bạn log một bug rất tâm huyết, rồi nhận lại câu quen thuộc: *"Cái này là feature, không phải bug — hôm trước anh với PO thống nhất miệng thế rồi!"*. **Stakeholder Q&A Log** kéo những điểm mơ hồ ra ánh sáng ngay từ buổi Refinement, buộc PO, Dev và đối tác chốt quyết định bằng văn bản **trước khi viết một dòng code nào**.
 
 > [!TIP]
 > **Tư duy QA Middle / Senior (Shift-Left):** Một câu hỏi sắc bén đặt ra ở buổi Refinement giúp ngăn chặn bug tốn 3 ngày sửa code + re-test sau này. **Không bao giờ âm thầm tự đoán expected result rồi báo bug theo giả định cá nhân.**

@@ -1,7 +1,7 @@
 # Template: Test Strategy (Chiến Lược Kiểm Thử)
 
 > **Chuẩn tham chiếu:** ISTQB CTFL v4.0.1 (Chương 5 — Test Planning & Risk-Based Testing) · ISO/IEC/IEEE 29119-3 (Organizational Test Strategy).  
-> **Mục đích:** Xác lập **tư duy, nguyên tắc, phân tầng kiểm thử, công cụ và chuẩn chất lượng dài hạn** ở cấp sản phẩm/tổ chức — ít thay đổi qua từng sprint/release.
+> **Khi nào template này cứu bạn?** Khi đội Dev cứ đẩy hết lỗi sang cuối sprint, PO hỏi *"sao phải test API mà không bấm UI luôn cho nhanh?"*, hoặc mỗi QA viết test theo một kiểu không ai hiểu ai. **Test Strategy** là "bản hiến pháp chất lượng" ngắn gọn giúp cả team đồng thuận từ đầu về **tầng kiểm thử, công cụ, ranh giới trách nhiệm và tiêu chuẩn Quality Gate** — ít thay đổi qua từng release.
 
 > [!NOTE]
 > **Phân biệt nhanh Test Strategy vs Test Plan:**
