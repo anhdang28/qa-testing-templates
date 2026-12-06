@@ -2,13 +2,13 @@
 
 ![ISTQB](https://img.shields.io/badge/Standard-ISTQB_CTFL_v4.0.1-2563EB)
 ![ISO 29119-3](https://img.shields.io/badge/Reference-ISO%2FIEC%2FIEEE_29119--3-0F766E)
-![Templates](https://img.shields.io/badge/Templates-11_Production--Ready-16A34A)
+![Templates](https://img.shields.io/badge/Templates-17_Production--Ready-16A34A)
 ![Zero Dependencies](https://img.shields.io/badge/Validator-Node.js_Zero_Deps-339933?logo=node.js&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/CI-GitHub_Actions-2088FF?logo=githubactions&logoColor=white)
 
 > **Tài liệu kiểm thử tốt không đo bằng số trang — mà đo bằng việc nó giúp đội ngũ phát hiện rủi ro sớm hơn, tái hiện bug ngay lần đầu và ra quyết định Go / No-Go dựa trên bằng chứng trung thực.**
 
-Repo tổng hợp trọn bộ **11 mẫu tài liệu QA cốt lõi** bám sát chuẩn **ISTQB CTFL v4.0.1** và **ISO/IEC/IEEE 29119-3** — được biên soạn theo tư duy **QA Middle / Senior**. Khác với các kho template trống rỗng chỉ có khung bảng, **mỗi template trong repo này đều đi kèm đủ 6 phần thực chiến**:
+Repo tổng hợp trọn bộ **17 mẫu tài liệu QA cốt lõi & quản trị cấp Senior** bám sát chuẩn **ISTQB CTFL v4.0.1** và **ISO/IEC/IEEE 29119-3** — được biên soạn theo tư duy **QA Middle / Senior / Staff**. Khác với các kho template trống rỗng chỉ có khung bảng, **mỗi template trong repo này đều đi kèm đủ 6 phần thực chiến**:
 
 1. **Định nghĩa & Chuẩn tham chiếu (ISTQB / ISO 29119-3)** — phân biệt rõ ranh giới giữa các loại tài liệu dễ nhầm lẫn.
 2. **Mẫu Template chuẩn (Copy-paste ready)** — dán thẳng vào Confluence, Jira, Notion, GitHub Wiki hoặc Google Docs.
@@ -22,19 +22,20 @@ Repo tổng hợp trọn bộ **11 mẫu tài liệu QA cốt lõi** bám sát c
 
 ---
 
-## Bản Đồ 11 Template Theo Vòng Đời Kiểm Thử ISTQB
+## Bản Đồ 17 Template Theo Vòng Đời Kiểm Thử & Quản Trị Chất Lượng
 
 ```mermaid
 flowchart LR
-    P["1. Planning & Analysis<br/>Test Strategy · Test Plan<br/>Stakeholder Q&A Log"] --> D["2. Test Design<br/>Test Scenario · Test Case<br/>Test Checklist"]
-    D --> E["3. Execution & Defects<br/>Bug Report<br/>Manual · Auto · Perf Reports"]
-    E --> C["4. Completion & Sign-Off<br/>Test Completion Report<br/>(Go / No-Go + Residual Risk)"]
-    C -.->|Lessons Learned| P
+    P["1. Planning & Shift-Left (Strategy · Plan · Q&A · RFC Review)"] --> D["2. Test Design & ROI (Scenario · Case · Checklist · Auto ROI)"]
+    D --> E["3. Execution, PR Gate & Reports (Bug · PR Rubric · Manual · Auto · Perf)"]
+    E --> C["4. Release Decision & Sign-Off (Completion Report · Go/No-Go Brief)"]
+    C --> G["5. Metrics & Post-Mortem (Quality Metrics · Blameless Post-Mortem)"]
+    G -.->|"Continuous Improvement"| P
 ```
 
 ---
 
-## Danh Mục Đầy Đủ 11 Template & Tài Liệu Hướng Dẫn
+## Danh Mục Đầy Đủ 17 Template & Tài Liệu Hướng Dẫn
 
 ### 1. Nhóm Chiến Lược, Lập Kế Hoạch & Làm Rõ Yêu Cầu (`01-planning-and-strategy/`)
 | Template | Mục đích & Chuẩn ISTQB | Khi nào sử dụng? |
@@ -63,7 +64,17 @@ flowchart LR
 | **[Performance Test Report](04-reporting/performance-test-report.md)** | Đối chiếu SLO với **`p50/p90/p95/p99`**, RPS, Error Rate, giám sát tài nguyên Server/DB & Bottleneck *(ISO 25010)* | Trước Flash Sale, thay đổi DB/kiến trúc, hệ thống tải cao |
 | **[Test Completion / Release Report](04-reporting/test-completion-report.md)** | Tổng hợp Manual + Auto + DB + Perf, đánh giá Exit Criteria, **Residual Risks** & Sign-Off **Go / No-Go** *(ISTQB Ch.5.3.2)* | Trước khi Go-Live Release / kết thúc Epic lớn |
 
-### 5. Hướng Dẫn Lựa Chọn & Tùy Biến (`guides/`)
+### 5. Nhóm Quản Trị Chất Lượng & Ra Quyết Định Cấp Senior (`05-senior-governance/`)
+| Template | Mục đích & Chuẩn tham chiếu | Khi nào sử dụng? |
+| --- | --- | --- |
+| **[Automation ROI Decision Matrix](05-senior-governance/automation-roi-decision-matrix.md)** | Chấm điểm **Nên / Không nên Automate** (Risk × Repeat × Stability × Observability vs Build/Maint Cost) *(ISTQB Ch.6 & CT-TAE)* | Lập kế hoạch Automation hàng quý / đầu Major Epic |
+| **[Release Go / No-Go Decision Brief](05-senior-governance/release-go-no-go-brief.md)** | Bản điều hành 1 trang: Blast Radius, Feature Flag, Canary `1%→5%→25%`, Kill-Switch, Rollback & Residual Risk Owners *(ISO 29119-3)* | Họp Go/No-Go 15 phút dưới áp lực deadline release lớn |
+| **[Engineering Quality Metrics Framework](05-senior-governance/quality-metrics-framework.md)** | Hệ chỉ số thực chất (DER, CFR, MTTR, Flaky Rate, CI `p50/p95`, Honest Coverage `D/N · A/N · V/N · VA/A`) & chống Goodhart's Law *(ISO 25010 / DORA)* | Review sức khỏe chất lượng hàng tháng / hàng quý |
+| **[Shift-Left Design & RFC Review Checklist](05-senior-governance/design-and-rfc-review-checklist.md)** | Rà soát RFC trước khi code: Testability, Observability/PII, Expand-and-Contract DB, Idempotency, Fallback & Authz *(ISTQB Ch.3)* | Technical Refinement / Architecture Review trước Sprint |
+| **[Blameless QA Incident Post-Mortem](05-senior-governance/incident-post-mortem-template.md)** | Phân tích sự cố không đổ lỗi: Timeline + JSON trace log, 5-Whys, **"Why Did Our Tests Miss This?"** & Verification Guards *(ISTQB Ch.5.5)* | Trong vòng 48 giờ sau mọi sự cố SEV-1 / SEV-2 |
+| **[Automation PR & Test Code Review Rubric](05-senior-governance/pr-and-automation-review-rubric.md)** | Thang chấm 6 chiều chặn False-Green, `waitForTimeout`, rò rỉ Secret/PII & mentoring Junior/Mid QA *(ISTQB Ch.3 & Ch.6)* | Mọi PR thêm/sửa Playwright, API, DB Automation |
+
+### 6. Hướng Dẫn Lựa Chọn & Tùy Biến (`guides/`)
 - **[Ma trận chọn Template theo SDLC & Quy mô Team](guides/sdlc-and-team-size-matrix.md):** Bảng quyết định chi tiết giữa Agile/Scrum, Kanban/CI-CD, Waterfall/V-Model, Fintech/Outsourcing và từ Solo QA đến Enterprise + sơ đồ quyết định nhanh.
 
 ---
@@ -85,7 +96,7 @@ flowchart LR
 
 ## Kiểm Chứng Tự Động Cấu Trúc Repo
 
-Repo đi kèm script thuần Node.js (0 dependencies) chạy tự động trên GitHub Actions để đảm bảo **không có link nội bộ bị gãy** và **100% 11 template giữ đủ cấu trúc 6 phần chuẩn**:
+Repo đi kèm script Node.js built-in (0 dependencies) chạy tự động trên GitHub Actions để đảm bảo **không có link nội bộ bị gãy** và **100% 17 template giữ đủ cấu trúc 6 phần chuẩn**:
 
 ```bash
 npm test
@@ -113,6 +124,13 @@ qa-testing-templates/
 │   ├── automation-test-report.md             # Báo cáo CI/CD Automation & Flaky Triage
 │   ├── performance-test-report.md            # Báo cáo Hiệu năng (SLO, p95/p99, Bottleneck)
 │   └── test-completion-report.md             # Báo cáo Tổng kết & Sign-Off Go/No-Go
+├── 05-senior-governance/
+│   ├── automation-roi-decision-matrix.md     # Ma trận ROI quyết định Nên / Không nên Automate
+│   ├── release-go-no-go-brief.md             # Bản điều hành 1 trang Go / No-Go & Rollout Guardrails
+│   ├── quality-metrics-framework.md          # Hệ thống chỉ số kỹ thuật (DER, CFR, MTTR, Flaky, Coverage)
+│   ├── design-and-rfc-review-checklist.md    # Checklist Shift-Left review RFC / Technical Design
+│   ├── incident-post-mortem-template.md      # Phân tích sự cố Blameless & lấp lỗ hổng kiểm thử
+│   └── pr-and-automation-review-rubric.md    # Khung 6 chiều review PR Automation & mentoring QA
 ├── guides/
 │   └── sdlc-and-team-size-matrix.md          # Ma trận chọn template theo SDLC & Quy mô team
 └── scripts/

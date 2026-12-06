@@ -15,6 +15,12 @@ const requiredTemplates = [
   '04-reporting/automation-test-report.md',
   '04-reporting/performance-test-report.md',
   '04-reporting/test-completion-report.md',
+  '05-senior-governance/automation-roi-decision-matrix.md',
+  '05-senior-governance/release-go-no-go-brief.md',
+  '05-senior-governance/quality-metrics-framework.md',
+  '05-senior-governance/design-and-rfc-review-checklist.md',
+  '05-senior-governance/incident-post-mortem-template.md',
+  '05-senior-governance/pr-and-automation-review-rubric.md',
 ];
 
 const requiredPatterns = [

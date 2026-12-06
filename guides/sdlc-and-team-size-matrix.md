@@ -20,6 +20,12 @@
 | [Automation Test Report](../04-reporting/automation-test-report.md) | **Tự động trên CI + Triage khi đỏ/flaky** | **Tự động 100% trên PR & Nightly** | Cuối giai đoạn Regression | Đính kèm vào gói bằng chứng |
 | [Performance Test Report](../04-reporting/performance-test-report.md) | Trước chiến dịch / thay đổi tải lớn | Automated smoke trend + Full khi cần | **Bắt buộc trước UAT/Go-Live** | **Bắt buộc đối chiếu SLA/SLO** |
 | [Test Completion Report](../04-reporting/test-completion-report.md) | **Bản gọn cho Major Release / Mobile** | Chỉ làm cho Epic lớn / Audit quý | **Bắt buộc đầy đủ + Sign-off** | **Bắt buộc đầy đủ + Sign-off** |
+| [Automation ROI Decision Matrix](../05-senior-governance/automation-roi-decision-matrix.md) | **Đầu Quý / Đầu Major Epic** | Review định kỳ giữ CI Gate `< 5p` | Đính kèm khi lập kế hoạch Regression | **Bắt buộc khi chốt phạm vi Automation** |
+| [Release Go / No-Go Brief](../05-senior-governance/release-go-no-go-brief.md) | **Bắt buộc cho Release rủi ro cao / Chiến dịch** | Dùng cho thay đổi kiến trúc / DB lớn | Tóm tắt điều hành cho CAB | **Bắt buộc kèm Sign-off & Rollback Plan** |
+| [Quality Metrics Framework](../05-senior-governance/quality-metrics-framework.md) | **Review hàng tháng / hàng quý** | Tự động hóa trên CI/DORA Dashboard | Theo dõi theo mốc Phase / Release | **Bắt buộc báo cáo chất lượng định kỳ** |
+| [Design & RFC Review Checklist](../05-senior-governance/design-and-rfc-review-checklist.md) | **Bắt buộc ở Technical Refinement** | Bản gọn 6 câu hỏi trong 3 Amigos | Gắn vào Design Sign-Off (V-Model) | **Bắt buộc kiểm tra Security & Migration** |
+| [Incident Post-Mortem Template](../05-senior-governance/incident-post-mortem-template.md) | **Bắt buộc sau mọi sự cố SEV-1/SEV-2** | **Bắt buộc trong vòng 48h sau sự cố** | Sau sự cố UAT lớn / Production | **Bắt buộc lưu hồ sơ kiểm toán sự cố** |
+| [PR & Automation Review Rubric](../05-senior-governance/pr-and-automation-review-rubric.md) | **Bắt buộc trên mọi PR Automation** | **Bắt buộc + tự động hóa qua ESLint/CI** | Nghiệm thu mã nguồn bộ Regression | **Bắt buộc làm tiêu chí DoD cho Vendor/QA** |
 
 ---
 
@@ -27,10 +33,10 @@
 
 | Quy mô | Bộ tài liệu "Vừa Đủ — Hiệu Quả Cao" | Sai lầm phổ biến cần tránh |
 | --- | --- | --- |
-| **Solo QA (1 QA, Startup / MVP)** | 1 trang Strategy + Q&A comment trên Jira + Scenario/Checklist + Bug Report gọn + Release Checklist | Cố viết Master Test Plan 20 trang và 300 Test Case từng nút bấm → không còn thời gian test thật và tài liệu lỗi thời sau 2 tuần. |
-| **Team Nhỏ (2–5 QA, 1 Sản phẩm Agile)** | Strategy (2–3 trang) + Epic Test Plan gọn + Q&A Log + BDD Test Case cho P0/P1 + Checklist + Automation Triage + Completion Report cho Release lớn | Thiếu chuẩn đặt tên ID và thiếu Peer Review → mỗi QA viết một kiểu, không ai chạy lại được case của người khác. |
-| **Multi-Squad (6–15 QA, Nhiều Microservices)** | Strategy chung + Release Plan liên squad + Q&A hợp đồng liên service + Traceability Matrix (`D/N · A/N · V/N`) + Weekly Automation Health + Perf Report | Mỗi squad tự test cục bộ bằng mock nhưng không ai sở hữu **Integration & Reconciliation** ở ranh giới giữa các service. |
-| **Enterprise / Ngành chặt (15+ QA, Bank/Fintech)** | Đầy đủ bộ 11 template chuẩn ISO 29119-3, lưu vết phê duyệt, tách biệt quyền đọc/ghi DB & che PII nghiêm ngặt | Chạy theo KPI số lượng test case hoặc tỷ lệ `% pass` giả thay vì quản trị rủi ro và Defect Escape Rate. |
+| **Solo QA (1 QA, Startup / MVP)** | 1 trang Strategy + Q&A comment trên Jira + Scenario/Checklist + Bug Report gọn + Go/No-Go Brief 10 dòng + 3 chỉ số sống còn (DER, Flaky, CI Time) | Cố viết Master Test Plan 20 trang và 300 Test Case từng nút bấm → không còn thời gian test thật và tài liệu lỗi thời sau 2 tuần. |
+| **Team Nhỏ (2–5 QA, 1 Sản phẩm Agile)** | Strategy (2–3 trang) + Epic Test Plan gọn + Q&A Log + RFC Review + BDD Test Case cho P0/P1 + Checklist + Automation ROI + PR Rubric + Completion Report / Go-No-Go Brief | Thiếu chuẩn đặt tên ID và thiếu Peer Review theo Rubric → mỗi QA viết một kiểu, suite dễ bị flaky và xanh giả. |
+| **Multi-Squad (6–15 QA, Nhiều Microservices)** | Strategy chung + Release Plan liên squad + Cross-Squad RFC Review + Honest Coverage (`D/N · A/N · V/N · VA/A`) + Quality Metrics Dashboard + Perf Report + Blameless Post-Mortem | Mỗi squad tự test cục bộ bằng mock nhưng không ai sở hữu **Integration, Concurrency & Reconciliation** ở ranh giới giữa các service. |
+| **Enterprise / Ngành chặt (15+ QA, Bank/Fintech)** | Đầy đủ trọn bộ **17 template** chuẩn ISTQB & ISO 29119-3, lưu vết phê duyệt Go/No-Go, quản trị Post-Mortem, tách quyền đọc/ghi DB & che PII nghiêm ngặt | Chạy theo KPI vanity metrics (số lượng test case hoặc số bug/QA) thay vì quản trị rủi ro và Defect Escape Rate. |
 
 ---
 
@@ -38,11 +44,11 @@
 
 ```mermaid
 flowchart TD
-    Q1{"Tính năng có rủi ro P0<br/>(tiền, quyền, dữ liệu)<br/>hoặc cần bàn giao/audit?"}
-    Q1 -->|Có| TC["Viết Test Case chi tiết / BDD<br/>+ Independent Oracle + Cleanup"]
-    Q1 -->|Không| Q2{"Tính năng mới chưa ổn định<br/>hoặc cần duyệt scope với PO/Dev?"}
-    Q2 -->|Có| TS["Viết Test Scenario + Q&A Log<br/>+ Exploratory Charter 30 phút"]
-    Q2 -->|Không · Regression / Release nhanh| CL["Dùng Test Checklist có ưu tiên<br/>+ gắn link CI Automation"]
+    Q1{"Tính năng có rủi ro P0 (tiền, quyền, dữ liệu) hoặc cần bàn giao/audit?"}
+    Q1 -->|"Có"| TC["Viết Test Case chi tiết / BDD + Independent Oracle + Cleanup"]
+    Q1 -->|"Không"| Q2{"Tính năng mới chưa ổn định hoặc cần duyệt scope với PO/Dev?"}
+    Q2 -->|"Có"| TS["Viết Test Scenario + Q&A Log + Exploratory Charter 30 phút"]
+    Q2 -->|"Không (Regression / Release nhanh)"| CL["Dùng Test Checklist có ưu tiên + gắn link CI Automation"]
 ```
 
 ---
