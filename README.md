@@ -6,6 +6,8 @@
 ![Zero Dependencies](https://img.shields.io/badge/Validator-Node.js_Zero_Deps-339933?logo=node.js&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/CI-GitHub_Actions-2088FF?logo=githubactions&logoColor=white)
 
+> 🌐 **Language:** **Tiếng Việt** (`vi` branch — local) · [English (`main` branch)](https://github.com/anhdang28/qa-testing-templates/tree/main)
+
 > **Tài liệu kiểm thử tốt không đo bằng số trang — mà đo bằng việc nó giúp đội ngũ phát hiện rủi ro sớm hơn, tái hiện bug ngay lần đầu và ra quyết định Go / No-Go dựa trên bằng chứng trung thực.**
 
 Repo tổng hợp trọn bộ **17 mẫu tài liệu QA cốt lõi & quản trị cấp Senior** bám sát chuẩn **ISTQB CTFL v4.0.1** và **ISO/IEC/IEEE 29119-3** — được biên soạn theo tư duy **QA Middle / Senior / Staff**. Khác với các kho template trống rỗng chỉ có khung bảng, **mỗi template trong repo này đều đi kèm đủ 6 phần thực chiến**:
