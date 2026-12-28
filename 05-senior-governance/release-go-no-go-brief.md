@@ -1,160 +1,160 @@
-# Template: Release Go / No-Go Decision Brief (Bản Tóm Tắt Quyết Định Phát Hành Theo Rủi Ro)
+# Template: Release Go / No-Go Decision Brief
 
-> **Chuẩn tham chiếu:** ISTQB CTFL v4.0.1 (Chương 5.2 — Risk Management & Chương 5.3.2 — Test Completion) · ISO/IEC/IEEE 29119-3 (Release Readiness & Residual Risk Sign-Off).  
-> **Khi nào template này cứu bạn?** Chỉ còn 12 tiếng nữa là tới giờ G mở chiến dịch lớn, sếp kinh doanh đang hối thúc *"Có lên sóng kịp không?"*, trong khi môi trường Sandbox đối tác không test tải được 100% và vẫn còn 1–2 lỗi nhỏ chưa kịp sửa. Thay vì trả lời cảm tính *"Chắc ổn ạ"* (rủi ro cao) hay chặn cứng không lối thoát, **Release Go / No-Go Decision Brief** gói gọn trong **1 trang duy nhất** cho lãnh đạo thấy rõ: **Bán kính ảnh hưởng (Blast Radius)**, **Hàng rào kiểm soát khi rollout (Feature Flag, Canary, Kill-Switch, Rollback)** và **Chủ sở hữu từng rủi ro còn lại (Residual Risk Owners)** để ra quyết định `GO`, `CONDITIONAL GO (WITH CONTROLS)` hay `NO-GO` đầy bản lĩnh.
+> **Standards Reference:** ISTQB CTFL v4.0.1 (Chapter 5.2 — Risk Management & Chapter 5.3.2 — Test Completion) · ISO/IEC/IEEE 29119-3 (Release Readiness & Residual Risk Sign-Off).  
+> **When does this template save you?** Only 12 hours remain before a major campaign launch, business leadership is asking *"Are we good to ship?"*, the partner sandbox does not support full load testing, and 1–2 minor defects remain open. Instead of giving a risky gut-feel *"Probably fine"* or issuing an unconstructive hard block, the **Release Go / No-Go Decision Brief** condenses everything into **one executive page**: **Blast Radius**, **Rollout Guardrails (Feature Flag, Canary, Kill-Switch, Rollback)**, and **Named Residual Risk Owners** — enabling a decisive, risk-informed `GO`, `CONDITIONAL GO (WITH CONTROLS)`, or `NO-GO` call.
 
 > [!NOTE]
-> **Phân biệt với [Test Completion Report](../04-reporting/test-completion-report.md):**
-> - **Test Completion Report** là hồ sơ tổng hợp toàn bộ hoạt động kiểm thử (Manual, Auto, DB, Perf, Traceability, Lessons Learned) — phục vụ lưu trữ & audit.
-> - **Release Go / No-Go Decision Brief** là **bản điều hành 1 trang (Executive Decision Brief)** dành cho cuộc họp Go/No-Go kéo dài 15 phút dưới áp lực deadline, tập trung sâu vào **Blast Radius, Rollout Guardrails và Rollback Safety**.
+> **How this differs from the [Test Completion Report](../04-reporting/test-completion-report.md):**
+> - **Test Completion Report** is the comprehensive record of all testing activities (Manual, Automation, DB, Performance, Traceability, Lessons Learned) built for archival and audit.
+> - **Release Go / No-Go Decision Brief** is a **1-page executive decision document** built for a 15-minute Go/No-Go meeting under deadline pressure, focusing tightly on **Blast Radius, Rollout Guardrails, and Rollback Safety**.
 
 ```mermaid
 flowchart LR
-    FF["Feature Flag OFF (Deploy code an toàn)"] --> C1["Canary 1% (15 phút)"]
-    C1 -->|"Metrics xanh"| C5["Canary 5% (30 phút)"]
-    C5 -->|"Metrics xanh"| C25["Canary 25% (60 phút)"]
-    C25 -->|"Metrics xanh"| GA["GA 100% + Giám sát 48h"]
-    C1 -->|"Vi phạm SLO / Lệch tiền"| KS["Kill-Switch OFF (dưới 2 phút) + Rollback"]
-    C5 -->|"Vi phạm SLO / Lệch tiền"| KS
-    C25 -->|"Vi phạm SLO / Lệch tiền"| KS
+    FF["Feature Flag OFF (Safe Code Deploy)"] --> C1["Canary 1% (15 min)"]
+    C1 -->|"Metrics Green"| C5["Canary 5% (30 min)"]
+    C5 -->|"Metrics Green"| C25["Canary 25% (60 min)"]
+    C25 -->|"Metrics Green"| GA["GA 100% + 48h Monitoring"]
+    C1 -->|"SLO Breach / Ledger Mismatch"| KS["Kill-Switch OFF (< 2 min) + Rollback"]
+    C5 -->|"SLO Breach / Ledger Mismatch"| KS
+    C25 -->|"SLO Breach / Ledger Mismatch"| KS
 ```
 
 ---
 
-## 1. Mẫu Template Chuẩn (Copy-Paste Ready)
+## 1. Production-Ready Template (Copy-Paste Ready)
 
 ```markdown
-# Release Go / No-Go Decision Brief — <Tên Release / Version>
+# Release Go / No-Go Decision Brief — <Release Name / Version>
 
-| Thuộc tính | Nội dung |
+| Attribute | Details |
 | --- | --- |
 | **Release / Artifact** | `<vX.Y.Z>` · Commit `<SHA>` · Tag `<git-tag>` |
-| **Thời điểm Go-Live dự kiến** | `<YYYY-MM-DD HH:MM UTC+7>` |
-| **Người chuẩn bị (QA Lead)** | `<Họ tên>` |
-| **Khuyến nghị QA** | `✅ GO` / `⚠️ CONDITIONAL GO (WITH CONTROLS)` / `🛑 NO-GO` |
-| **Tóm tắt 1 câu cho lãnh đạo** | `<Vì sao nên GO / CONDITIONAL GO / NO-GO và điều kiện kiểm soát cốt lõi là gì>` |
+| **Scheduled Go-Live** | `<YYYY-MM-DD HH:MM UTC+7>` |
+| **Prepared By (QA Lead)** | `<Full Name>` |
+| **QA Recommendation** | `✅ GO` / `⚠️ CONDITIONAL GO (WITH CONTROLS)` / `🛑 NO-GO` |
+| **One-Sentence Executive Summary** | `<Why GO / CONDITIONAL GO / NO-GO is recommended and the core control condition>` |
 
-## 1. Đánh giá Bán kính ảnh hưởng (Blast Radius Assessment)
-| Chiều rủi ro | Mức độ | Phân tích cụ thể |
+## 1. Blast Radius Assessment
+| Risk Dimension | Severity | Specific Analysis |
 | --- | :---: | --- |
-| **Phạm vi người dùng ảnh hưởng** | `<Thấp / Trung bình / Cao>` | `<% traffic / nhóm khách hàng chịu tác động nếu lỗi xảy ra>` |
-| **Rủi ro tài chính & doanh thu** | `<Thấp / Trung bình / Cao>` | `<Có chạm thanh toán, hoàn tiền, giá, khuyến mãi hay không>` |
-| **Toàn vẹn dữ liệu & DB Schema** | `<Thấp / Trung bình / Cao>` | `<Migration có backward-compatible (Expand-only) hay phá vỡ dữ liệu cũ>` |
-| **Khả năng đảo ngược (Reversibility)** | `<Tức thì / < 15 phút / Khó>` | `<Tắt Feature Flag hay phải rollback code + SQL>` |
+| **User Exposure** | `<Low / Medium / High>` | `<% of traffic / customer segment impacted if a defect manifests>` |
+| **Financial & Revenue Risk** | `<Low / Medium / High>` | `<Whether payments, refunds, pricing, or promotions are touched>` |
+| **Data Integrity & DB Schema** | `<Low / Medium / High>` | `<Whether migrations are backward-compatible (Expand-only) or breaking>` |
+| **Reversibility** | `<Instant / < 15 min / Complex>` | `<Feature Flag toggle vs full app + SQL rollback>` |
 
-## 2. Ảnh chụp bằng chứng kiểm thử (Evidence Snapshot)
-| Hạng mục kiểm chứng | Mục tiêu | Thực tế trên bản RC | Kết quả |
+## 2. Testing Evidence Snapshot
+| Verification Area | Target | Actual on RC Build | Status |
 | --- | --- | --- | :---: |
-| Luồng P0 (Tiền / Quyền / Dữ liệu) | 100% PASS, 0 Open Blocker | `<X/X PASS, 0 Blocker>` | ✅ / ❌ |
-| Automation CI Gate | 0 Product Fail, tách rõ Flaky | `<Passed 1st try / Flaky>` | ✅ / ⚠️ |
+| P0 Flows (Money / Authz / Data) | 100% PASS, 0 Open Blockers | `<X/X PASS, 0 Blockers>` | ✅ / ❌ |
+| Automation CI Gate | 0 Product Fails, Flaky separated | `<Passed 1st try / Flaky>` | ✅ / ⚠️ |
 | Performance SLO | `p95 < ...ms`, `err < ...%` | `<p95 = ...ms, err = ...%>` | ✅ / ❌ |
-| DB Migration & Dry-Run Rollback | 0 mismatch trên Staging snapshot | `<Đã chạy dry-run thành công>` | ✅ / ❌ |
+| DB Migration & Rollback Dry-Run | 0 mismatches on Staging snapshot | `<Dry-run verified clean>` | ✅ / ❌ |
 
-## 3. Hàng rào kiểm soát phát hành (Mitigation Controls & Rollout Guardrails)
-| Lớp bảo vệ | Cấu hình cụ thể | Ngưỡng kích hoạt dừng / đảo ngược | Chủ sở hữu |
+## 3. Mitigation Controls & Rollout Guardrails
+| Safeguard Layer | Concrete Configuration | Halt / Reversal Trigger | Owner |
 | --- | --- | --- | --- |
-| **Feature Flag** | `<Tên flag, mặc định OFF khi deploy>` | Tắt ngay nếu có lỗi P0 | `<Backend Lead>` |
-| **Canary Rollout** | `1% (15p) → 5% (30p) → 25% (60p) → 100%` | Dừng nâng % nếu vượt ngưỡng alert | `<SRE / Release Mgr>` |
-| **Kill-Switch SLA** | `<Thao tác tắt < 2 phút không cần redeploy>` | Mọi sự cố lệch tiền / 5xx tăng đột biến | `<On-Call Engineer>` |
-| **Rollback Plan (App + SQL)** | `<Helm/Deploy rollback về tag trước; SQL không DROP cột>` | Nếu tắt flag không cô lập được lỗi | `<SRE + DBA>` |
-| **Monitoring & Alerts** | `<Dashboard SLO, 5xx rate, payment reconciliation alert>` | `5xx > 0.5%`, `p95 > 400ms`, `mismatch > 0` | `<QA + SRE>` |
+| **Feature Flag** | `<Flag name, defaulted to OFF on deploy>` | Toggle OFF immediately on any P0 defect | `<Backend Lead>` |
+| **Canary Rollout** | `1% (15m) → 5% (30m) → 25% (60m) → 100%` | Pause ramp if any alert threshold trips | `<SRE / Release Mgr>` |
+| **Kill-Switch SLA** | `<Disable in < 2 min with zero redeploy>` | Any ledger mismatch or 5xx spike | `<On-Call Engineer>` |
+| **Rollback Plan (App + SQL)** | `<Helm/Deploy undo to prior tag; no DROP columns>` | If disabling the flag does not isolate the fault | `<SRE + DBA>` |
+| **Monitoring & Alerts** | `<SLO dashboard, 5xx rate, payment reconciliation>` | `5xx > 0.5%`, `p95 > 400ms`, `mismatch > 0` | `<QA + SRE>` |
 
-## 4. Rủi ro còn lại & Chủ sở hữu cam kết (Residual Risks & Named Owners)
-| ID | Rủi ro còn lại | Nguyên nhân chưa thể loại bỏ 100% | Biện pháp giảm thiểu | Chủ sở hữu (Named Owner) |
+## 4. Residual Risks & Named Owners
+| ID | Residual Risk | Why It Cannot Be 100% Eliminated Pre-Release | Mitigation Control | Named Owner |
 | --- | --- | --- | --- | --- |
-| `RR-01` | `<Mô tả rủi ro>` | `<Giới hạn môi trường / Known P2 defect>` | `<Canary + Alert + Workaround CSKH>` | `<Tên cụ thể — KHÔNG ghi "Team">` |
+| `RR-01` | `<Risk description>` | `<Environment limitation / Known P2 defect>` | `<Canary + Alert + Support Workaround>` | `<Specific Person — NEVER "Team">` |
 
-## 5. Phê duyệt quyết định phát hành (Formal Sign-Off)
-| Vai trò | Họ tên | Quyết định | Điều kiện / Ghi chú | Thời gian |
+## 5. Formal Release Sign-Off
+| Role | Full Name | Decision | Conditions / Notes | Timestamp |
 | --- | --- | :---: | --- | :---: |
-| **QA Lead** | `<Tên>` | `CONDITIONAL GO (WITH CONTROLS)` | `<Chỉ mở 100% sau khi qua Canary 25% sạch lỗi>` | `<YYYY-MM-DD HH:MM>` |
-| **Engineering Lead** | `<Tên>` | `Approved` | `<Đã xác nhận Kill-Switch & Rollback dry-run>` | `<YYYY-MM-DD HH:MM>` |
-| **SRE / On-Call Lead** | `<Tên>` | `Approved` | `<Đã bật alert 5xx/latency/reconciliation>` | `<YYYY-MM-DD HH:MM>` |
-| **Product Owner / Release Owner** | `<Tên>` | `Approved Go-Live` | `<Chấp nhận Residual Risk RR-01, RR-02>` | `<YYYY-MM-DD HH:MM>` |
+| **QA Lead** | `<Name>` | `CONDITIONAL GO (WITH CONTROLS)` | `<Ramp to 100% only after clean 25% Canary>` | `<YYYY-MM-DD HH:MM>` |
+| **Engineering Lead** | `<Name>` | `Approved` | `<Kill-Switch & Rollback dry-run confirmed>` | `<YYYY-MM-DD HH:MM>` |
+| **SRE / On-Call Lead** | `<Name>` | `Approved` | `<5xx/latency/reconciliation alerts armed>` | `<YYYY-MM-DD HH:MM>` |
+| **Product Owner / Release Owner** | `<Name>` | `Approved Go-Live` | `<Accepts Residual Risks RR-01, RR-02>` | `<YYYY-MM-DD HH:MM>` |
 ```
 
 ---
 
-## 2. Ví Dụ Thực Tế Đã Điền (MiniShop `v2.4` Flash Sale Release — Thanh Toán Ví ABC)
+## 2. Filled Real-World Example (MiniShop `v2.4` Flash Sale Release — Wallet ABC Checkout)
 
 ### Release Go / No-Go Decision Brief — MiniShop `v2.4.0-rc2` (`commit 9c3e11a`)
 
-| Thuộc tính | Nội dung |
+| Attribute | Details |
 | --- | --- |
-| **Thời điểm mở bán Flash Sale** | `2026-12-12 00:00 UTC+7` (Deploy trước 12 giờ vào `2026-12-11 12:00`) |
-| **Người chuẩn bị** | Nguyễn Minh Anh (Senior QA Lead) |
-| **Khuyến nghị QA** | **`⚠️ CONDITIONAL GO (WITH CONTROLS)`** |
-| **Tóm tắt điều hành** | Toàn bộ 18/18 ca P0 (Idempotency, BOLA, DB lock tồn kho, Webhook HMAC) và k6 Load Test đã ĐẠT. Tuy nhiên Sandbox Ví ABC không cho bắn 150 RPS thật và còn 1 lỗi UX P2 (`BUG-2412`), nên **chỉ phát hành với điều kiện bắt buộc áp dụng Feature Flag + Canary `1% → 5% → 25% → 100%` + Alert đối soát 5 phút/lần**. |
+| **Flash Sale Launch Time** | `2026-12-12 00:00 UTC+7` (Code deployed 12 hours early at `2026-12-11 12:00`) |
+| **Prepared By** | Minh Anh Nguyen (Senior QA Lead) |
+| **QA Recommendation** | **`⚠️ CONDITIONAL GO (WITH CONTROLS)`** |
+| **Executive Summary** | All 18/18 P0 tests (Idempotency, BOLA, DB inventory locking, Webhook HMAC) and k6 Load Tests PASSED. However, the Wallet ABC Sandbox caps load below 150 RPS and one P2 UX defect (`BUG-2412`) remains deferred; therefore, **release is approved strictly under mandatory Feature Flag + Canary (`1% → 5% → 25% → 100%`) + 5-minute reconciliation alerting**. |
 
-#### 1. Bán Kính Ảnh Hưởng (Blast Radius)
-| Chiều rủi ro | Mức độ | Phân tích cụ thể |
+#### 1. Blast Radius Assessment
+| Risk Dimension | Severity | Specific Analysis |
 | --- | :---: | --- |
-| **Người dùng ảnh hưởng** | **Cao** | Dự kiến 18.000 người dùng đồng thời trong 15 phút đầu Flash Sale; phương thức Ví ABC chiếm ~35% tổng đơn. |
-| **Rủi ro tài chính** | **Cao** | Liên quan trừ tiền Ví ABC và giữ tồn kho SKU Flash Sale; lỗi double-charge hoặc oversell gây bồi hoàn trực tiếp. |
-| **Toàn vẹn DB & Schema** | **Thấp** | Migration `002_add_idempotency_index.sql` chạy `CREATE INDEX CONCURRENTLY` và chỉ thêm cột nullable (Expand-only), tương thích ngược hoàn toàn với `v2.3.9`. |
-| **Khả năng đảo ngược** | **Tức thì (< 90 giây)** | Tắt Feature Flag `ff_wallet_abc_flash_sale` sẽ ẩn ngay nút Ví ABC, khách hàng tự động chuyển sang COD/Thẻ mà không cần redeploy. |
+| **User Exposure** | **High** | Projected 18,000 concurrent shoppers during the first 15 minutes of Flash Sale; Wallet ABC accounts for ~35% of order volume. |
+| **Financial Risk** | **High** | Touches Wallet ABC payment capture and Flash Sale SKU inventory reservations; double-charge or oversell triggers direct refunds. |
+| **DB & Schema Integrity** | **Low** | Migration `002_add_idempotency_index.sql` uses `CREATE INDEX CONCURRENTLY` and adds only nullable columns (Expand-only), fully backward-compatible with `v2.3.9`. |
+| **Reversibility** | **Instant (< 90 sec)** | Disabling Feature Flag `ff_wallet_abc_flash_sale` immediately hides Wallet ABC at checkout, seamlessly routing shoppers to COD/Card with zero redeploy. |
 
-#### 2. Bằng Chứng Kiểm Thử (Evidence Snapshot)
-- **P0 Functional & Security:** `18/18 PASS` (bao gồm retest `BUG-2408` khóa tồn kho và 4 ca BOLA/Mass Assignment). Chi tiết tại [Test Completion Report](../04-reporting/test-completion-report.md).
-- **CI Automation Suite:** `54/54 PASS` (`53` passed 1st try + `1` flaky UI `UI-02` đã cô lập không phải product bug).
-- **Performance SLO (`k6`):** `POST /orders` đạt `p95 = 215ms` (SLO `< 400ms`), `error rate = 0.08%` (SLO `< 0.5%`) ở 150 RPS với stub ví `150ms`.
-- **DB Dry-Run Rollback:** Đã chạy thử deploy `v2.4.0-rc2` → rollback về `v2.3.9` trên Staging snapshot PG 16 — `0` lỗi query, `0` dòng lệch đối soát.
+#### 2. Testing Evidence Snapshot
+- **P0 Functional & Security:** `18/18 PASS` (including verification of `BUG-2408` inventory lock fix and 4 BOLA/Mass Assignment checks). Full details in [Test Completion Report](../04-reporting/test-completion-report.md).
+- **CI Automation Suite:** `54/54 PASS` (`53` passed 1st try + `1` isolated UI flake `UI-02` confirmed non-product defect).
+- **Performance SLO (`k6`):** `POST /orders` achieved `p95 = 215ms` (SLO `< 400ms`), `error rate = 0.08%` (SLO `< 0.5%`) at 150 RPS with a `150ms` wallet stub.
+- **DB Rollback Dry-Run:** Executed deploy `v2.4.0-rc2` → rollback to `v2.3.9` on Staging PG 16 snapshot — `0` query errors, `0` reconciliation discrepancies.
 
-#### 3. Hàng Rào Kiểm Soát Phát Hành (Mitigation Controls)
-| Lớp bảo vệ | Cấu hình thực thi | Ngưỡng tự động dừng / Kill-Switch | Chủ sở hữu |
+#### 3. Mitigation Controls & Rollout Guardrails
+| Safeguard Layer | Concrete Configuration | Automatic Halt / Kill-Switch Trigger | Owner |
 | --- | --- | --- | --- |
-| **Feature Flag** | `ff_wallet_abc_flash_sale = false` khi deploy lúc `12:00` | Bật `false` ngay lập tức nếu lệch tiền hoặc timeout ví tăng vọt | Trần Quốc Bảo (Backend Lead) |
-| **Canary Rollout** | `14:00`: `1%` (15p) → `14:15`: `5%` (30p) → `14:45`: `25%` (60p) → `16:00`: `100%` | Dừng tăng % nếu `5xx > 0.3%` hoặc `wallet_timeout > 1%` | Lê Hoàng Nam (SRE Lead) |
-| **Kill-Switch SLA** | Toggle trên Config Console (áp dụng trong `30 giây`, không restart pod) | `payment_mismatch_count >= 1` trong 5 phút liên tiếp | Lê Hoàng Nam (On-Call) |
-| **Rollback Plan** | `kubectl rollout undo deployment/minishop-order-svc` về `v2.3.9`; **không** chạy `DROP COLUMN` để bảo toàn log đơn mới | Khi tắt Feature Flag không hạ được `5xx` về `< 0.1%` sau 5 phút | Lê Hoàng Nam + Phạm Tùng (DBA) |
-| **Monitoring Alerts** | Grafana Dashboard `MiniShop-FlashSale-v2.4` + PagerDuty + Job đối soát `orders ↔ wallet_ledger` chạy mỗi 5 phút | Alert P1 khi `p95 > 400ms`, `5xx > 0.5%`, `db_lock_wait > 2s`, hoặc `stock < 0` | Nguyễn Minh Anh + Lê Hoàng Nam |
+| **Feature Flag** | `ff_wallet_abc_flash_sale = false` at `12:00` deploy | Set `false` immediately on any ledger mismatch or wallet timeout spike | Quoc Bao Tran (Backend Lead) |
+| **Canary Rollout** | `14:00`: `1%` (15m) → `14:15`: `5%` (30m) → `14:45`: `25%` (60m) → `16:00`: `100%` | Freeze ramp if `5xx > 0.3%` or `wallet_timeout > 1%` | Hoang Nam Le (SRE Lead) |
+| **Kill-Switch SLA** | Config Console toggle (propagates within `30 sec`, no pod restart) | `payment_mismatch_count >= 1` over any 5-minute window | Hoang Nam Le (On-Call) |
+| **Rollback Plan** | `kubectl rollout undo deployment/minishop-order-svc` to `v2.3.9`; **do not** run `DROP COLUMN` to preserve new order logs | If disabling the Feature Flag fails to restore `5xx < 0.1%` within 5 minutes | Hoang Nam Le + Tung Pham (DBA) |
+| **Monitoring Alerts** | Grafana `MiniShop-FlashSale-v2.4` + PagerDuty + `orders ↔ wallet_ledger` reconciliation job every 5 min | P1 alert when `p95 > 400ms`, `5xx > 0.5%`, `db_lock_wait > 2s`, or `stock < 0` | Minh Anh Nguyen + Hoang Nam Le |
 
-#### 4. Rủi Ro Còn Lại & Chủ Sở Hữu Cam Kết (Residual Risks)
-| ID | Rủi ro còn lại | Nguyên nhân | Biện pháp giảm thiểu | Chủ sở hữu |
+#### 4. Residual Risks & Named Owners
+| ID | Residual Risk | Root Cause | Mitigation Control | Named Owner |
 | --- | --- | --- | --- | --- |
-| `RR-01` | Latency thực của Ví ABC có thể tăng > `2s` ở giờ cao điểm Flash Sale (Sandbox không cho load test 150 RPS) | Giới hạn môi trường đối tác | Đã đặt timeout `2.5s` + Circuit Breaker (mở khi lỗi > 20% trong 30s) + chuyển fallback thông báo chọn COD/Thẻ + Canary từ `14:00` | Trần Quốc Bảo (Backend Lead) |
-| `RR-02` | Nút "Đặt hàng" thiếu loading spinner khi mạng Slow 3G (`BUG-2412` — Medium/P2) | Hoãn sửa sang `v2.4.1` để giữ đóng băng code | Backend Idempotency Key đã chặn 100% trùng đơn khi user bấm nhiều lần; CSKH nhận ghi chú giải đáp | Võ Thảo Vy (Product Owner) |
+| `RR-01` | Live Wallet ABC latency may exceed `2s` at Flash Sale peak (Sandbox blocks 150 RPS load testing) | Partner environment limit | Hard `2.5s` timeout + Circuit Breaker (opens at > 20% error over 30s) + fallback prompt to COD/Card + Canary starting `14:00` | Quoc Bao Tran (Backend Lead) |
+| `RR-02` | "Place Order" button lacks a loading spinner on Slow 3G (`BUG-2412` — Medium/P2) | Deferred to `v2.4.1` to preserve code freeze | Backend Idempotency Key blocks 100% of duplicate orders on repeated taps; Customer Support briefed with guidance | Thao Vy Vo (Product Owner) |
 
-#### 5. Phê Duyệt Chính Thức (Sign-Off)
-| Vai trò | Họ tên | Quyết định | Ghi chú | Thời gian |
+#### 5. Formal Release Sign-Off
+| Role | Full Name | Decision | Notes | Timestamp |
 | --- | --- | :---: | --- | :---: |
-| **QA Lead** | Nguyễn Minh Anh | `CONDITIONAL GO (WITH CONTROLS)` | Đạt Exit Criteria P0; bắt buộc qua Canary sạch lỗi trước `18:00` | `2026-12-11 09:30` |
-| **Engineering Lead** | Trần Quốc Bảo | `Approved` | Đã kiểm tra Circuit Breaker & Kill-Switch trên Staging | `2026-12-11 09:35` |
-| **SRE Lead** | Lê Hoàng Nam | `Approved` | Alert PagerDuty & Job đối soát 5p đã kích hoạt | `2026-12-11 09:40` |
-| **Release Owner (PO)** | Võ Thảo Vy | `Approved Go-Live` | Chấp nhận `RR-01`, `RR-02` và đồng ý quy tắc Kill-Switch | `2026-12-11 09:45` |
+| **QA Lead** | Minh Anh Nguyen | `CONDITIONAL GO (WITH CONTROLS)` | P0 Exit Criteria met; clean Canary required before `18:00` | `2026-12-11 09:30` |
+| **Engineering Lead** | Quoc Bao Tran | `Approved` | Verified Circuit Breaker & Kill-Switch on Staging | `2026-12-11 09:35` |
+| **SRE Lead** | Hoang Nam Le | `Approved` | PagerDuty alerts & 5-min reconciliation job active | `2026-12-11 09:40` |
+| **Release Owner (PO)** | Thao Vy Vo | `Approved Go-Live` | Accepts `RR-01`, `RR-02` and agrees to Kill-Switch triggers | `2026-12-11 09:45` |
 
 ---
 
-## 3. Best Practices & Anti-patterns Cần Tránh
+## 3. Best Practices & Anti-Patterns to Avoid
 
-| Nên làm (Best Practice) | Tránh làm (Anti-pattern) |
+| Best Practice (Do) | Anti-Pattern (Avoid) |
 | --- | --- |
-| Giữ bản Brief gói gọn trong **1 trang** với quyết định rõ ràng (`GO` / `CONDITIONAL GO` / `NO-GO`) đặt ngay trên cùng | Gửi file Excel 500 dòng test case bắt Giám đốc tự đọc để tự suy luận có nên release không |
-| Gắn **tên người thật (Named Owner)** cho từng Residual Risk và từng lớp Rollout Control | Ghi chung chung *"Dev team"*, *"QA team"* khiến đến khi xảy ra sự cố không ai bấm Kill-Switch |
-| Định lượng rõ **ngưỡng kích hoạt Kill-Switch** (`5xx > 0.5%`, `mismatch >= 1`) trước khi bật traffic | Đợi hệ thống lỗi trên Production mới ngồi họp cãi nhau xem *"mức này đã cần rollback chưa?"* |
-| Diễn tập **Rollback dry-run** (cả App lẫn DB) trên Staging trước ngày Go-Live | Chỉ viết dòng *"Có kế hoạch rollback"* trên giấy mà chưa bao giờ kiểm tra migration có tương thích ngược không |
+| Keep the brief to **one crisp page** with the verdict (`GO` / `CONDITIONAL GO` / `NO-GO`) right at the top | Sending a 500-row Excel test matrix expecting executives to deduce release readiness themselves |
+| Assign a **real Named Owner** to every Residual Risk and every Rollout Control | Listing vague labels like *"Dev team"* or *"QA team"* so nobody triggers the Kill-Switch during an outage |
+| Pre-define quantitative **Kill-Switch thresholds** (`5xx > 0.5%`, `mismatch >= 1`) before opening traffic | Waiting until Production is on fire to debate *"Is this bad enough to roll back?"* |
+| Rehearse a **Rollback dry-run** (both App and DB) on Staging before Go-Live | Writing *"Rollback plan available"* on paper without ever validating migration backward compatibility |
 
 ---
 
-## 4. Phù Hợp Với Mô Hình SDLC & Quy Mô Team Nào?
+## 4. Which SDLC Models & Team Sizes Fit Best?
 
-| Mô hình / Quy mô | Hình thức áp dụng | Vì sao? |
+| SDLC Model / Team Size | How to Apply | Why? |
 | --- | --- | --- |
-| **Agile / Scrum (Major Release / Chiến dịch lớn)** | **Bắt buộc** cho mọi Release chạm thanh toán, DB migration hoặc Flash Sale | Tạo buổi họp Go/No-Go sắc bén trong 15 phút, loại bỏ cảm tính dưới áp lực deadline. |
-| **Kanban / Continuous Deployment** | **Chỉ dùng cho Epic rủi ro cao** (PR thường dựa vào Automated CI Gate + Canary tự động) | Giữ tốc độ deploy hằng ngày nhưng vẫn có hàng rào quản trị khi thay đổi kiến trúc lớn. |
-| **Waterfall / Fintech / Enterprise** | **Bắt buộc kèm [Test Completion Report](../04-reporting/test-completion-report.md)** cho Change Advisory Board (CAB) | Đáp ứng chặt chẽ yêu cầu quản trị rủi ro và kiểm toán vận hành trước Go-Live. |
-| **Solo QA / Startup** | **Bản siêu gọn 10 dòng trên Slack/Notion** (Blast Radius + Kill-Switch + Rollback + Owner) | Dù chỉ có 1 QA, vẫn phải làm rõ phương án thoát hiểm trước khi bấm nút Deploy tối thứ Sáu. |
+| **Agile / Scrum (Major Releases / Big Campaigns)** | **Mandatory** for any release touching payments, DB migrations, or peak-traffic campaigns | Drives a sharp 15-minute Go/No-Go meeting grounded in risk data rather than deadline pressure. |
+| **Kanban / Continuous Deployment** | **Use selectively for high-risk Epics** (routine PRs rely on Automated CI Gates + automated Canary) | Preserves daily deployment speed while maintaining strict governance for major architectural changes. |
+| **Waterfall / Fintech / Enterprise** | **Mandatory alongside [Test Completion Report](../04-reporting/test-completion-report.md)** for Change Advisory Board (CAB) review | Meets rigorous operational risk governance and pre-release audit requirements. |
+| **Solo QA / Startup** | **Ultra-compact 10-line Slack/Notion brief** (Blast Radius + Kill-Switch + Rollback + Owner) | Even as a team of one, you must establish an escape hatch before hitting deploy on Friday evening. |
 
 ---
 
-## 5. Checklist Tự Review Trước Khi Trình Bản Go / No-Go
+## 5. Self-Review Checklist Before Presenting Your Go / No-Go Brief
 
-- [ ] Khuyến nghị của QA (`GO` / `CONDITIONAL GO` / `NO-GO`) đã phản ánh trung thực rủi ro thay vì chiều theo áp lực lịch trình?
-- [ ] Bán kính ảnh hưởng (Blast Radius) đã nêu rõ tác động đến **người dùng, tiền, dữ liệu và khả năng đảo ngược** chưa?
-- [ ] Mọi lớp kiểm soát (**Feature Flag, Canary %, Kill-Switch SLA, Rollback SQL/App, Alerting**) đều có thông số cụ thể và người phụ trách?
-- [ ] Mọi Residual Risk đều có **Named Owner** và đã được Release Owner xác nhận chấp nhận bằng văn bản?
-- [ ] Đã dẫn link tới bằng chứng gốc (CI Run, Performance Report, Jira Filter) để lãnh đạo kiểm tra sâu nếu cần?
+- [ ] Does the QA recommendation (`GO` / `CONDITIONAL GO` / `NO-GO`) honestly reflect actual risk rather than bowing to schedule pressure?
+- [ ] Does the Blast Radius cover **user exposure, financial impact, data integrity, and reversibility**?
+- [ ] Does every guardrail (**Feature Flag, Canary %, Kill-Switch SLA, App/SQL Rollback, Alerting**) specify concrete thresholds and an owner?
+- [ ] Does every Residual Risk have a **Named Owner** and written acceptance from the Release Owner?
+- [ ] Are links to primary evidence (CI Run, Performance Report, Jira Filter) attached for executive drill-down if requested?
 
 ---
 
-[← Automation ROI Decision Matrix](automation-roi-decision-matrix.md) · [🏠 Trang chủ](../README.md) · [Đọc tiếp: Quality Metrics Framework →](quality-metrics-framework.md)
+[← Automation ROI Decision Matrix](automation-roi-decision-matrix.md) · [🏠 Home](../README.md) · [Next: Quality Metrics Framework →](quality-metrics-framework.md)

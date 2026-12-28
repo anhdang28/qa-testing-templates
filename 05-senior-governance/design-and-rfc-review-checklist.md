@@ -1,134 +1,134 @@
-# Template: Shift-Left Design & RFC Review Checklist (Rà Soát Thiết Kế Kỹ Thuật Trước Khi Code)
+# Template: Shift-Left Design & RFC Review Checklist
 
-> **Chuẩn tham chiếu:** ISTQB CTFL v4.0.1 (Chương 3 — Static Testing & Shift-Left Reviews) · ISO/IEC/IEEE 29119-2 (Early Defect Prevention) · ISO/IEC 25010 (Reliability, Security, Maintainability).  
-> **Khi nào template này cứu bạn?** Khi Dev đã code xong 2 tuần mới bàn giao test và QA phát hiện: không có cách nào chỉnh giờ hệ thống để test coupon hết hạn lúc 00:00, DB migration khóa cứng bảng `orders` khi deploy, hay hàm trừ tồn kho dính race condition phải đập đi viết lại từ đầu. **Shift-Left Design & RFC Review Checklist** giúp Senior QA tham gia đọc **Technical Design Doc / RFC trước khi dòng code đầu tiên được viết** để chặn đứng lỗi kiến trúc ở chi phí sửa rẻ gấp 10–50 lần so với giai đoạn Staging/Production.
+> **Standards Reference:** ISTQB CTFL v4.0.1 (Chapter 3 — Static Testing & Shift-Left Reviews) · ISO/IEC/IEEE 29119-2 (Early Defect Prevention) · ISO/IEC 25010 (Reliability, Security, Maintainability).  
+> **When does this template save you?** When Devs spend two weeks implementing a feature, hand it to QA, and you discover there is no way to control system time to test midnight coupon expiration, the DB migration locks the `orders` table during deploy, or inventory deduction has a race condition requiring a full rewrite. The **Shift-Left Design & RFC Review Checklist** enables Senior QA to audit **Technical Design Docs / RFCs before the first line of code is written** — eliminating architectural defects at 10–50× lower cost than Staging or Production fixes.
 
 > [!TIP]
-> **Tư duy Shift-Left của Senior QA khi review RFC:**
-> Đừng chỉ hỏi *"UI có nút này chưa?"*. Hãy đặt 6 câu hỏi kỹ thuật đánh thẳng vào tử huyệt hệ thống: **Testability (có tự động hóa được không?) · Observability (lỗi có tìm ra ngay không?) · DB Migration (deploy có sập pod cũ không?) · Idempotency (retry có nhân đôi tiền không?) · Fallback (đối tác chết thì sao?) · Security/Authz (client giả mạo payload có qua không?)**.
+> **Senior QA's Shift-Left Mindset During RFC Reviews:**
+> Look beyond *"Does the UI have this button?"* Challenge the design across 6 high-impact engineering pillars: **Testability (can we automate it cleanly?) · Observability (can we diagnose failures fast?) · DB Migration (will deploy crash old pods?) · Idempotency (will retries double-charge?) · Fallback (what happens when a partner goes down?) · Security/Authz (can a tampered client payload slip through?)**.
 
 ```mermaid
 sequenceDiagram
     participant Dev as "Backend / Tech Lead"
     participant QA as "Senior QA Reviewer"
     participant PO as "Product Owner"
-    Dev->>QA: "Gửi RFC / Technical Design (trước Sprint)"
-    QA->>QA: "Kiểm tra 6 trụ cột (Testability, Observability, DB, Idempotency, Fallback, Authz)"
-    QA->>Dev: "Gửi Findings phân loại Blocker / High / Medium"
-    QA->>PO: "Chốt các câu hỏi nghiệp vụ biên vào Stakeholder Q&A Log"
-    Dev->>QA: "Cập nhật RFC (Expand-and-Contract, Atomic SQL, Clock Hook)"
-    QA->>Dev: "Sign-off RFC (Approved) -> Bắt đầu viết code"
+    Dev->>QA: "Share RFC / Technical Design (pre-Sprint)"
+    QA->>QA: "Audit 6 Pillars (Testability, Observability, DB, Idempotency, Fallback, Authz)"
+    QA->>Dev: "Submit Findings tagged Blocker / High / Medium"
+    QA->>PO: "Log business edge-case questions in Stakeholder Q&A Log"
+    Dev->>QA: "Update RFC (Expand-and-Contract, Atomic SQL, Clock Hook)"
+    QA->>Dev: "Sign off RFC (Approved) -> Begin implementation"
 ```
 
 ---
 
-## 1. Mẫu Template Chuẩn (Copy-Paste Ready)
+## 1. Production-Ready Template (Copy-Paste Ready)
 
 ```markdown
-# Shift-Left RFC / Technical Design Review — <Mã RFC & Tên Tính Năng>
+# Shift-Left RFC / Technical Design Review — <RFC ID & Feature Name>
 
-| Thuộc tính | Nội dung |
+| Attribute | Details |
 | --- | --- |
-| **RFC / Design Doc** | `<Link RFC-YYYY-XXX>` · Tác giả: `<Tech Lead / Dev>` |
-| **Người review (Senior QA)** | `<Họ tên>` · Ngày review: `<YYYY-MM-DD>` |
-| **Kết luận Review** | `✅ Approved` / `⚠️ Approved with Conditions` / `🛑 Changes Requested` |
-| **Tóm tắt rủi ro lớn nhất** | `<1–2 dòng chỉ rõ rủi ro kiến trúc cần chốt trước khi code>` |
+| **RFC / Design Doc** | `<Link RFC-YYYY-XXX>` · Author: `<Tech Lead / Dev>` |
+| **Reviewer (Senior QA)** | `<Full Name>` · Review Date: `<YYYY-MM-DD>` |
+| **Review Verdict** | `✅ Approved` / `⚠️ Approved with Conditions` / `🛑 Changes Requested` |
+| **Top Architectural Risk Summary** | `<1–2 lines highlighting the highest-impact design risk to resolve before coding>` |
 
-## 1. Bảng rà soát 6 trụ cột kỹ thuật (6-Pillar Technical Audit)
+## 1. Six-Pillar Technical Audit
 
-### Trụ cột 1: Khả năng kiểm thử (Testability Hooks)
-- [ ] Có **Seed / Reset API** (chỉ bật ở `local/ci/staging`, khóa cứng ở Production) để tạo nhanh trạng thái test cô lập theo `runId`?
-- [ ] Các logic phụ thuộc thời gian (hết hạn coupon, mở bán Flash Sale, TTL token) có hỗ trợ **Deterministic Clock Injection** (không hardcode `Date.now()` / `NOW()` khắp nơi)?
-- [ ] Có **Feature Flag** tách bạch deploy code khỏi bật tính năng?
-- [ ] Phụ thuộc dịch vụ bên thứ ba (cổng thanh toán, SMS, email) có hỗ trợ **inject stub/base URL** để test lỗi timeout/`503` mà không phụ thuộc Sandbox?
+### Pillar 1: Testability Hooks
+- [ ] Is there a **Seed / Reset API** (enabled strictly in `local/ci/staging`, hard-disabled in Production) to create isolated test state keyed by `runId`?
+- [ ] Do time-dependent rules (coupon expiry, Flash Sale windows, token TTL) support **Deterministic Clock Injection** rather than scattered `Date.now()` / `NOW()` calls?
+- [ ] Is a **Feature Flag** planned to decouple code deployment from feature activation?
+- [ ] Do external dependencies (payment gateways, SMS, email) support **configurable stub/base URL injection** so timeout/`503` failures can be tested without relying on flaky sandboxes?
 
-### Trụ cột 2: Khả năng quan sát & Chẩn đoán (Observability & PII Hygiene)
-- [ ] Mọi request xuyên service đều truyền và ghi nhận **`X-Correlation-Id` / `trace_id`** nhất quán?
-- [ ] Log xuất ở định dạng **Structured JSON** có mã lỗi nghiệp vụ rõ ràng (không chỉ `Internal Server Error`)?
-- [ ] Đã kiểm soát **ZERO rò rỉ PII / Secret** (token, mật khẩu, số thẻ, số điện thoại thô phải được che `<REDACTED>`) trong log và error response?
-- [ ] Đã thiết kế sẵn **metrics & alert nghiệp vụ** (ví dụ: tỷ lệ từ chối thanh toán, tồn kho âm, lệch đối soát)?
+### Pillar 2: Observability & PII Hygiene
+- [ ] Do all cross-service requests propagate and log a consistent **`X-Correlation-Id` / `trace_id`**?
+- [ ] Are logs emitted in **Structured JSON** with explicit business error codes (never bare `Internal Server Error`)?
+- [ ] Is **ZERO PII / Secret leakage** enforced (tokens, passwords, card numbers, raw phone numbers masked as `<REDACTED>`) across logs and error responses?
+- [ ] Are **business metrics and alerts** designed upfront (e.g., payment decline rate, negative stock, reconciliation mismatch)?
 
-### Trụ cột 3: Tiến hóa Database không downtime (Expand-and-Contract Migration)
-- [ ] Migration tuân thủ mô hình **Expand-and-Contract** (chỉ thêm cột `NULL` hoặc có default an toàn trước, **không** `DROP` / `RENAME` / ép `NOT NULL` trực tiếp khi pod cũ còn đang chạy)?
-- [ ] Tạo index trên bảng lớn sử dụng cơ chế không khóa ghi (ví dụ: PostgreSQL `CREATE INDEX CONCURRENTLY`)?
-- [ ] Có chiến lược **rollback code an toàn** mà không làm hỏng dữ liệu mới ghi?
+### Pillar 3: Zero-Downtime Database Evolution (Expand-and-Contract Migration)
+- [ ] Does the schema migration follow **Expand-and-Contract** (add nullable or safe-default columns first; **never** `DROP` / `RENAME` / enforce bare `NOT NULL` while older pods are still live)?
+- [ ] Are indexes on large tables created using non-blocking operations (e.g., PostgreSQL `CREATE INDEX CONCURRENTLY`)?
+- [ ] Is there a safe **code rollback strategy** that preserves newly written data without breaking older app versions?
 
-### Trụ cột 4: An toàn lặp lại & Đồng thời (Idempotency & Concurrency)
-- [ ] Các API tạo giao dịch/đơn hàng/khấu trừ có bắt buộc **`Idempotency-Key`** và xử lý đúng 3 trạng thái: lần đầu (`201`), lặp lại cùng payload (trả lại kết quả cũ), lặp lại khác payload (`409 Conflict`)?
-- [ ] Các thao tác trừ tồn kho / hạn mức coupon / số dư ví dùng **atomic SQL / row locking / unique constraint** thay vì đọc lên app rồi mới ghi (`check-then-act` race condition)?
-- [ ] Webhook / Message queue chịu được **gửi trùng (duplicate)** và **sai thứ tự (out-of-order)**?
+### Pillar 4: Idempotency & Concurrency Safety
+- [ ] Do state-mutating financial/order endpoints require **`Idempotency-Key`** and handle all 3 cases properly: first call (`201`), replay with identical payload (return original result), replay with different payload (`409 Conflict`)?
+- [ ] Do inventory deductions, coupon quotas, and wallet balances use **atomic SQL / row locking / unique constraints** instead of read-modify-write (`check-then-act` race conditions)?
+- [ ] Are Webhooks and message consumers resilient to **duplicate delivery** and **out-of-order events**?
 
-### Trụ cột 5: Dự phòng dịch vụ bên thứ ba (Third-Party Fallback & Circuit Breaker)
-- [ ] Mọi lời gọi HTTP ra ngoài đều khai báo rõ **connect timeout & read timeout** (không dùng default vô hạn)?
-- [ ] Chiến lược retry có giới hạn số lần, exponential backoff + jitter và **chỉ retry các lỗi an toàn** (timeout/`502`/`503`/`504`, không retry `400`/`409`)?
-- [ ] Có **Circuit Breaker** và phương án giảm tải êm ái (graceful degradation) + job đối soát bất đồng bộ khi đối tác chậm/chết?
+### Pillar 5: Third-Party Fallback & Circuit Breaker
+- [ ] Do all outbound HTTP calls define explicit **connect timeouts and read timeouts** (no unbounded defaults)?
+- [ ] Is retry behavior bounded with exponential backoff + jitter, retrying **only safe transient errors** (timeout/`502`/`503`/`504`, never `400`/`409`)?
+- [ ] Are a **Circuit Breaker**, graceful degradation path, and async reconciliation job defined for slow or unavailable partners?
 
-### Trụ cột 6: Ranh giới Bảo mật & Phân quyền (Security & Authz Boundaries)
-- [ ] Toàn bộ giá bán, chiết khấu, phí vận chuyển được **tính lại ở Server** (chống Mass Assignment từ client)?
-- [ ] Mọi endpoint đọc/sửa/hủy tài nguyên đều kiểm tra **quyền sở hữu đối tượng (BOLA/IDOR)** theo `user_id` trong token xác thực?
-- [ ] Webhook đối tác xác thực **chữ ký HMAC** + kiểm tra **cửa sổ thời gian (timestamp replay window)**?
-- [ ] Các endpoint nhạy cảm (áp mã coupon, đăng nhập, tạo đơn) có **Rate Limiting** chống brute-force/scraping?
+### Pillar 6: Security & Authz Boundaries
+- [ ] Are all prices, discounts, and shipping fees **recalculated server-side** (preventing client Mass Assignment)?
+- [ ] Does every read/update/cancel resource endpoint enforce **object-level authorization (BOLA/IDOR)** against the authenticated token's `user_id`?
+- [ ] Do partner webhooks verify **HMAC signatures** plus a **timestamp replay window**?
+- [ ] Are sensitive endpoints (coupon redemption, login, checkout) protected by **Rate Limiting** against brute-force and scraping?
 
-## 2. Nhật ký phát hiện & Yêu cầu chỉnh sửa thiết kế (RFC Findings Log)
-| ID | Trụ cột | Mức độ | Rủi ro / Lỗ hổng thiết kế | Yêu cầu điều chỉnh RFC | Owner | Trạng thái |
+## 2. RFC Findings & Required Design Revisions Log
+| ID | Pillar | Severity | Design Risk / Gap | Requested RFC Change | Owner | Status |
 | --- | --- | :---: | --- | --- | --- | :---: |
-| `RFC-QA-01` | `<Trụ cột>` | `Blocker / High / Medium` | `<Mô tả ngắn tác động thực tế>` | `<Giải pháp kỹ thuật đề xuất>` | `<Dev>` | `Open / Resolved` |
+| `RFC-QA-01` | `<Pillar>` | `Blocker / High / Medium` | `<Brief real-world impact>` | `<Concrete engineering fix>` | `<Dev>` | `Open / Resolved` |
 ```
 
 ---
 
-## 2. Ví Dụ Thực Tế Đã Điền (RFC-2026-018: MiniShop Tiered Coupon Engine)
+## 2. Filled Real-World Example (RFC-2026-018: MiniShop ↔ Wallet ABC Tiered Coupon Engine)
 
-> *Bối cảnh:* Backend Team trình bản nháp `RFC-2026-018` thiết kế **MiniShop Tiered Coupon Engine** (mã giảm giá theo bậc: đơn >= 500k giảm 10% tối đa 100k, cộng dồn mã Freeship, giới hạn 500 lượt dùng trong khung giờ Flash Sale, đồng bộ chiết khấu sang Ví ABC). Senior QA review bản RFC **4 ngày trước Sprint Planning**.
+> *Context:* The Backend Team submitted draft `RFC-2026-018` for the **MiniShop Tiered Coupon Engine** (tiered promo codes: orders >= 500,000 VND get 10% off capped at 100,000 VND, stackable with free-shipping vouchers, capped at 500 redemptions during Flash Sale windows, syncing discounts to Wallet ABC). Senior QA reviewed the RFC **4 days ahead of Sprint Planning**.
 
-- **Kết luận Review:** **`🛑 Changes Requested`** *(Cần sửa 1 Blocker Race Condition và 3 lỗi High trước khi bắt đầu code).*
+- **Review Verdict:** **`🛑 Changes Requested`** *(1 Race-Condition Blocker and 3 High risks must be resolved prior to coding).*
 
-### Nhật Ký Phát Hiện Chi Tiết Trên `RFC-2026-018`
+### Detailed Findings Log for `RFC-2026-018`
 
-| ID | Trụ cột | Mức độ | Rủi ro trong bản nháp RFC | Yêu cầu chỉnh sửa trước khi code | Owner | Trạng thái |
+| ID | Pillar | Severity | Risk in Draft RFC | Requested Fix Before Coding | Owner | Status |
 | --- | --- | :---: | --- | --- | --- | :---: |
-| `RFC-QA-01` | **Idempotency & Concurrency** | **`Blocker`** | RFC viết logic app: `SELECT used_count FROM coupons` → kiểm tra `< 500` trong Node.js → `UPDATE used_count = used_count + 1`. Dưới tải 150 RPS Flash Sale sẽ vượt hạn mức 500 lượt (oversubscribe ngân sách khuyến mãi) và 1 đơn retry có thể trừ 2 lượt! | Chuyển sang câu lệnh atomic `UPDATE coupons SET used_count = used_count + 1 WHERE id = $1 AND used_count < max_uses RETURNING id` kết hợp bảng `coupon_redemptions` có `UNIQUE (coupon_id, order_id)` trong cùng transaction tạo đơn. | Trần Quốc Bảo | Resolved (v1.1) |
-| `RFC-QA-02` | **Testability Hooks** | **`High`** | RFC dùng trực tiếp `new Date()` để kiểm tra cửa sổ hiệu lực `00:00–02:00` của mã Flash Sale. QA không thể test tự động các mốc biên `23:59:59`, `00:00:00`, `02:00:01` mà không đợi đúng giờ thật. | Inject `ClockProvider` vào `CouponService`; trên môi trường `ci/staging` cho phép override qua header `X-Test-Clock` (bị middleware chặn cứng ở `NODE_ENV=production`). | Nguyễn Minh Khoa | Resolved (v1.1) |
-| `RFC-QA-03` | **DB Migration** | **`High`** | RFC đề xuất chạy thẳng `ALTER TABLE orders ADD COLUMN discount_amount INT NOT NULL` và sửa trực tiếp cột `total_amount`. Rolling deploy sẽ làm các pod `v2.4` cũ crash lỗi `NOT NULL constraint` khi insert đơn mới. | Áp dụng **Expand-and-Contract**: Bước 1 thêm cột `discount_amount INT DEFAULT 0` (nullable/default an toàn) + thêm `coupon_code VARCHAR(32) NULL`; Bước 2 deploy app mới ghi cả 2; Bước 3 mới backfill & siết ràng buộc ở release sau. | Phạm Tùng (DBA) | Resolved (v1.1) |
-| `RFC-QA-04` | **Security & Authz** | **`High`** | Schema request `POST /orders` trong RFC nhận cả `coupon_code` lẫn `discount_amount` từ Frontend để "tiện hiển thị". Kẻ xấu có thể sửa `discount_amount = 999999` (Mass Assignment) để mua hàng giá 0 đồng. | Xóa hoàn toàn trường `discount_amount` khỏi request schema `POST /orders`; Backend chỉ nhận `coupon_code[]` và luôn tính lại tiền giảm từ bảng `coupons` + `products` ở server. | Trần Quốc Bảo | Resolved (v1.1) |
-| `RFC-QA-05` | **Observability & PII** | **`Medium`** | Ví dụ log trong RFC ghi nguyên object `req.body` gồm `customer_phone`, `shipping_address` và header `Authorization`. Vi phạm chính sách bảo mật PII. | Chuẩn hóa Structured JSON Log chỉ gồm `trace_id`, `order_id`, `coupon_code`, `rejection_reason`, `latency_ms`; áp dụng log sanitizer che `<REDACTED>` cho mọi trường nhạy cảm. | Nguyễn Minh Khoa | Resolved (v1.1) |
-| `RFC-QA-06` | **Third-Party Fallback** | **`Medium`** | RFC gọi đồng bộ API `POST /wallet-abc/sync-discount` ngay trong luồng áp mã mà không có timeout hay Circuit Breaker. Nếu Ví ABC chậm 10s, toàn bộ trang giỏ hàng MiniShop sẽ treo theo. | Đặt timeout cứng `2000ms` + Circuit Breaker (mở mạch nếu timeout > 15% trong 30s); tách việc đồng bộ thống kê sang async queue để không chặn người dùng áp mã. | Trần Quốc Bảo | Resolved (v1.1) |
+| `RFC-QA-01` | **Idempotency & Concurrency** | **`Blocker`** | Draft performs app-level check: `SELECT used_count FROM coupons` → verify `< 500` in Node.js → `UPDATE used_count = used_count + 1`. At 150 RPS during Flash Sale, this will oversubscribe the 500-use budget and allow retried orders to consume 2 redemptions. | Switch to atomic `UPDATE coupons SET used_count = used_count + 1 WHERE id = $1 AND used_count < max_uses RETURNING id` paired with a `coupon_redemptions` table enforcing `UNIQUE (coupon_id, order_id)` inside the order creation transaction. | Quoc Bao Tran | Resolved (v1.1) |
+| `RFC-QA-02` | **Testability Hooks** | **`High`** | Draft calls `new Date()` directly to check the `00:00–02:00` Flash Sale validity window. QA cannot automate boundary timestamps (`23:59:59`, `00:00:00`, `02:00:01`) without waiting for real wall-clock midnight. | Inject `ClockProvider` into `CouponService`; allow `X-Test-Clock` header override strictly in `ci/staging` (hard-blocked by middleware when `NODE_ENV=production`). | Minh Khoa Nguyen | Resolved (v1.1) |
+| `RFC-QA-03` | **DB Migration** | **`High`** | Draft proposes `ALTER TABLE orders ADD COLUMN discount_amount INT NOT NULL` and mutating `total_amount` in place. During rolling deploy, existing `v2.4` pods will crash on `NOT NULL constraint` violations when inserting orders. | Apply **Expand-and-Contract**: Phase 1 adds `discount_amount INT DEFAULT 0` (safe default) and nullable `coupon_code VARCHAR(32) NULL`; Phase 2 deploys new code writing both; Phase 3 backfills and tightens constraints in a subsequent release. | Tung Pham (DBA) | Resolved (v1.1) |
+| `RFC-QA-04` | **Security & Authz** | **`High`** | `POST /orders` request schema accepts both `coupon_code` and `discount_amount` from the Frontend "for display convenience." An attacker can tamper with `discount_amount = 999999` (Mass Assignment) to check out for 0 VND. | Remove `discount_amount` entirely from the `POST /orders` request schema; Backend accepts only `coupon_code[]` and always recomputes discounts server-side from `coupons` and `products`. | Quoc Bao Tran | Resolved (v1.1) |
+| `RFC-QA-05` | **Observability & PII** | **`Medium`** | Sample logs in the RFC dump the raw `req.body` containing `customer_phone`, `shipping_address`, and the `Authorization` header — violating PII security policy. | Standardize Structured JSON Logs to emit only `trace_id`, `order_id`, `coupon_code`, `rejection_reason`, `latency_ms`; apply a log sanitizer masking sensitive fields as `<REDACTED>`. | Minh Khoa Nguyen | Resolved (v1.1) |
+| `RFC-QA-06` | **Third-Party Fallback** | **`Medium`** | Draft invokes `POST /wallet-abc/sync-discount` synchronously during coupon application with no timeout or Circuit Breaker. If Wallet ABC stalls for 10s, MiniShop's entire cart page hangs. | Enforce a hard `2000ms` timeout + Circuit Breaker (opens if timeouts > 15% over 30s); offload analytics syncing to an async queue so shoppers are never blocked from applying coupons. | Quoc Bao Tran | Resolved (v1.1) |
 
 > [!NOTE]
-> **Tác động định lượng của buổi review RFC 60 phút:** Ngăn chặn trước **1 lỗi thất thoát ngân sách P0**, **1 rủi ro downtime khi deploy** và **1 lỗ hổng bảo mật Mass Assignment** — đồng thời giúp QA viết được 100% test case mốc giờ Flash Sale tự động ngay khi API lên môi trường Dev.
+> **Measured Impact of a 60-Minute RFC Review:** Prevented **1 P0 promotional budget leak**, **1 zero-downtime deployment outage**, and **1 Mass Assignment vulnerability** — while enabling 100% automated Flash Sale boundary-time tests the moment the API hits Dev.
 
 ---
 
-## 3. Best Practices & Anti-patterns Cần Tránh
+## 3. Best Practices & Anti-Patterns to Avoid
 
-| Nên làm (Best Practice) | Tránh làm (Anti-pattern) |
+| Best Practice (Do) | Anti-Pattern (Avoid) |
 | --- | --- |
-| Đọc RFC và gửi nhận xét **ít nhất 24 giờ trước buổi Review Meeting** kèm giải pháp đề xuất cụ thể | Ngồi im suốt buổi họp thiết kế rồi 2 tuần sau mới mở bug *"Thiết kế này không test được"* |
-| Phân loại rõ nhận xét nào là **`Blocker`** (chặn code) và nhận xét nào là **`Suggestion`** (cải thiện thêm) | Biến buổi review RFC thành tranh cãi tiểu tiết về đặt tên biến hay sở thích cá nhân |
-| Phối hợp chặt với [Stakeholder Q&A Log](../01-planning-and-strategy/stakeholder-qa-log.md) khi phát hiện lỗ hổng nghiệp vụ (ví dụ: hoàn đơn 1 phần thì có hoàn lượt coupon không?) | Tự suy đoán quy tắc nghiệp vụ thay Product Owner |
-| Chốt ngay **Testability Contract** (seed API, test clock, `data-testid`) trong chính tài liệu RFC | Coi testability là việc "làm sau nếu còn thời gian" |
+| Read the RFC and post written findings **at least 24 hours before the Review Meeting**, complete with concrete engineering proposals | Staying silent in design review, then opening a bug two weeks later saying *"This design isn't testable"* |
+| Clearly distinguish **`Blocker`** items (must fix before coding) from **`Suggestion`** items (nice-to-have polish) | Turning an RFC review into nitpicking variable names or stylistic preferences |
+| Route ambiguous business rules (e.g., does a partial refund restore coupon usage?) to the [Stakeholder Q&A Log](../01-planning-and-strategy/stakeholder-qa-log.md) | Guessing business rules on behalf of the Product Owner |
+| Lock down the **Testability Contract** (seed API, test clock, `data-testid`) right inside the RFC | Treating testability as an afterthought *"if we have spare time"* |
 
 ---
 
-## 4. Phù Hợp Với Mô Hình SDLC & Quy Mô Team Nào?
+## 4. Which SDLC Models & Team Sizes Fit Best?
 
-| Mô hình / Quy mô | Hình thức áp dụng | Vì sao? |
+| SDLC Model / Team Size | How to Apply | Why? |
 | --- | --- | --- |
-| **Agile / Scrum (Epic có thay đổi DB / Payment / Tích hợp)** | **Bắt buộc trong Technical Refinement / Architecture Review** | Một giờ review RFC cứu cả sprint khỏi rework và ngăn lỗi kiến trúc lọt sang cuối sprint. |
-| **Multi-Squad / Microservices** | **Bắt buộc ở cấp Cross-Squad RFC** (đặc biệt trụ cột Contract, Idempotency, Observability) | Chặn sớm lệch hợp đồng giữa các service và đảm bảo `trace_id` nối thông từ đầu tới cuối. |
-| **Kanban / Startup (Solo QA)** | **Rút gọn thành 6 câu hỏi nhanh trong buổi 3 Amigos 20 phút** ngay trên Ticket/PR Draft | Không cần viết văn bản dài nhưng vẫn giữ nguyên 6 câu hỏi kỹ thuật sống còn trước khi Dev code. |
-| **Waterfall / Enterprise** | **Tích hợp trực tiếp vào giai đoạn Technical Design Sign-Off (V-Model)** | Phù hợp chuẩn Static Testing của ISTQB, cung cấp bằng chứng phòng ngừa lỗi sớm. |
+| **Agile / Scrum (Epics with DB / Payment / Integration changes)** | **Mandatory during Technical Refinement / Architecture Review** | One hour of RFC review saves an entire sprint of rework and blocks structural bugs before coding starts. |
+| **Multi-Squad / Microservices** | **Mandatory on Cross-Squad RFCs** (especially Contract, Idempotency, and Observability pillars) | Catches cross-service contract drift early and ensures end-to-end `trace_id` propagation. |
+| **Kanban / Startup (Solo QA)** | **Condensed into 6 rapid questions during a 20-minute 3 Amigos huddle** on the Ticket/Draft PR | Zero heavy paperwork while preserving all 6 critical engineering safeguards pre-implementation. |
+| **Waterfall / Enterprise** | **Embedded directly into Technical Design Sign-Off (V-Model)** | Aligns directly with ISTQB Static Testing standards and establishes auditable early defect prevention. |
 
 ---
 
-## 5. Checklist Tự Review Trước Khi Gửi Nhận Xét RFC
+## 5. Self-Review Checklist Before Submitting Your RFC Review
 
-- [ ] Mọi nhận xét đều dựa trên **rủi ro kỹ thuật thực tế** (kèm kịch bản lỗi cụ thể) thay vì cảm tính?
-- [ ] Đã rà soát đủ cả **6 trụ cột** (Testability, Observability/PII, Expand-and-Contract DB, Idempotency/Concurrency, Third-Party Fallback, Security/Authz)?
-- [ ] Đã đánh dấu rõ đâu là **`Blocker`** bắt buộc phải sửa trước khi code và đâu là khuyến nghị ưu tiên thấp hơn?
-- [ ] Những câu hỏi thuộc thẩm quyền nghiệp vụ (PO/Partner) đã được chuyển sang [Stakeholder Q&A Log](../01-planning-and-strategy/stakeholder-qa-log.md) để chốt bằng văn bản?
-- [ ] Văn phong góp ý mang tính **hợp tác kỹ thuật (collaborative)**, hướng tới giải pháp chung cùng Dev?
+- [ ] Is every finding backed by a **concrete engineering failure scenario** rather than personal opinion?
+- [ ] Have all **6 pillars** (Testability, Observability/PII, Expand-and-Contract DB, Idempotency/Concurrency, Third-Party Fallback, Security/Authz) been checked?
+- [ ] Are **`Blocker`** issues clearly separated from lower-priority recommendations?
+- [ ] Have business/partner questions been logged in the [Stakeholder Q&A Log](../01-planning-and-strategy/stakeholder-qa-log.md) for written confirmation?
+- [ ] Is the tone **collaborative and solution-oriented**, partnering with Dev to harden the design?
 
 ---
 
-[← Quality Metrics Framework](quality-metrics-framework.md) · [🏠 Trang chủ](../README.md) · [Đọc tiếp: Incident Post-Mortem Template →](incident-post-mortem-template.md)
+[← Quality Metrics Framework](quality-metrics-framework.md) · [🏠 Home](../README.md) · [Next: Incident Post-Mortem Template →](incident-post-mortem-template.md)

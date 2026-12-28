@@ -1,11 +1,11 @@
-# Template: Blameless QA Incident Post-Mortem (Phân Tích Sự Cố Không Đổ Lỗi & Lấp Lỗ Hổng Kiểm Thử)
+# Template: Blameless QA Incident Post-Mortem
 
-> **Chuẩn tham chiếu:** ISTQB CTFL v4.0.1 (Chương 5.5 — Defect Management & Root Cause Analysis) · ISO/IEC/IEEE 29119-2 (Continuous Test Process Improvement) · SRE Blameless Post-Mortem Principles.  
-> **Khi nào template này cứu bạn?** Một sự cố P0 vừa xảy ra trên Production (lỗi trùng đơn, âm tồn kho hoặc sập cổng thanh toán). Nếu buổi họp sau sự cố biến thành màn truy tìm *"Ai là QA test sót feature này?"*, mọi người sẽ giấu thông tin và lỗi tương tự sẽ lặp lại ở tháng sau. **Blameless QA Incident Post-Mortem** chuyển trọng tâm từ **đổ lỗi con người** sang **phân tích lỗ hổng hệ thống & khoảng trống kiểm thử ("Why Did Our Tests Miss This?")**, biến mỗi sự cố thành một **bài test phòng thủ vĩnh viễn** trong CI/CD.
+> **Standards Reference:** ISTQB CTFL v4.0.1 (Chapter 5.5 — Defect Management & Root Cause Analysis) · ISO/IEC/IEEE 29119-2 (Continuous Test Process Improvement) · SRE Blameless Post-Mortem Principles.  
+> **When does this template save you?** A P0 Production incident just hit (duplicate orders, negative inventory, or a payment outage). If the post-incident meeting devolves into *"Which QA missed testing this?"*, engineers hide facts and the same outage repeats next month. The **Blameless QA Incident Post-Mortem** redirects focus from **blaming individuals** to **uncovering systemic failures and test gaps ("Why Did Our Tests Miss This?")** — turning every incident into a **permanent automated defense guard** in CI/CD.
 
 > [!IMPORTANT]
-> **Nguyên tắc Blameless (Không đổ lỗi cá nhân):**
-> Con người luôn có thể nhầm lẫn dưới áp lực; nhiệm vụ của hệ thống kỹ thuật (Kiến trúc, Code Review, Test Suite, Canary, Alerting) là **chặn sai sót trước khi nó chạm vào khách hàng**. Trong toàn bộ tài liệu Post-Mortem, hãy dùng tên vai trò/hệ thống và dữ kiện log thực tế — tuyệt đối không quy trách nhiệm *"do QA A quên test"*.
+> **The Blameless Principle:**
+> Humans inevitably make mistakes under pressure; it is the job of engineering systems (Architecture, Code Review, Test Suites, Canary, Alerting) to **catch mistakes before they reach customers**. Throughout every Post-Mortem, reference roles, systems, and objective log evidence — never write *"QA X forgot to test."*
 
 ```mermaid
 sequenceDiagram
@@ -14,46 +14,46 @@ sequenceDiagram
     participant DB as "PostgreSQL (Orders and Stock)"
     participant Wallet as "Wallet ABC Gateway"
     User->>API: "POST /orders (Idempotency-Key: key-1)"
-    API->>Wallet: "Charge request (timeout cấu hình 15s)"
-    Note over Wallet: "Ví ABC chậm đột biến 12 giây"
-    Note over User: "Client timeout sau 5s -> tự sinh key-2 mới và retry!"
+    API->>Wallet: "Charge request (15s configured timeout)"
+    Note over Wallet: "Wallet ABC latency spikes to 12 seconds"
+    Note over User: "Client times out at 5s -> generates fresh key-2 and retries!"
     User->>API: "POST /orders (Idempotency-Key: key-2)"
-    API->>DB: "2 request đọc tồn kho = 1 cùng lúc (READ COMMITTED)"
-    DB-->>API: "Cả 2 đều thấy stock >= 1 và ghi thành công!"
-    Note over DB: "Hậu quả: Trùng đơn hàng và Stock Oversell (-1)"
+    API->>DB: "2 requests read stock = 1 concurrently (READ COMMITTED)"
+    DB-->>API: "Both see stock >= 1 and commit successfully!"
+    Note over DB: "Impact: Duplicate Order and Stock Oversell (-1)"
 ```
 
 ---
 
-## 1. Mẫu Template Chuẩn (Copy-Paste Ready)
+## 1. Production-Ready Template (Copy-Paste Ready)
 
 ````markdown
-# Blameless Incident Post-Mortem — <INC-YYYY-MMDD: Tiêu Đề Sự Cố>
+# Blameless Incident Post-Mortem — <INC-YYYY-MMDD: Incident Title>
 
-| Thuộc tính | Nội dung |
+| Attribute | Details |
 | --- | --- |
-| **Mã sự cố (Incident ID)** | `<INC-YYYY-MMDD>` · Mức độ: `SEV-1 (Critical)` / `SEV-2 (High)` |
-| **Thời gian xảy ra (UTC+7)** | Bắt đầu: `<HH:MM>` · Phát hiện: `<HH:MM>` · Khôi phục: `<HH:MM>` (Tổng: `<X phút>`) |
+| **Incident ID** | `<INC-YYYY-MMDD>` · Severity: `SEV-1 (Critical)` / `SEV-2 (High)` |
+| **Timeline (UTC+7)** | Start: `<HH:MM>` · Detected: `<HH:MM>` · Restored: `<HH:MM>` (Total: `<X min>`) |
 | **Incident Commander** | `<SRE / Engineering Lead>` |
 | **QA Post-Mortem Lead** | `<Senior QA>` |
-| **Trạng thái tài liệu** | `Reviewed & Action Items Tracked` |
+| **Document Status** | `Reviewed & Action Items Tracked` |
 
-## 1. Tóm tắt sự cố & Mức độ ảnh hưởng (Executive Summary & Impact)
-- **Tóm tắt 3 dòng:** Chuyện gì đã xảy ra, nguyên nhân hệ thống cốt lõi và cách đã khôi phục.
-- **Định lượng tác động:**
-  - Số người dùng / giao dịch ảnh hưởng: `<N users / M orders>`
-  - Tổn thất tài chính / đối soát cần xử lý: `<Số tiền / số đơn cần hoàn>`
-  - Ảnh hưởng SLA / Error Budget: `<% ngân sách lỗi đã tiêu hao>`
+## 1. Executive Summary & Customer Impact
+- **3-Line Summary:** What happened, the core systemic root cause, and how service was restored.
+- **Quantified Impact:**
+  - Affected users / transactions: `<N users / M orders>`
+  - Financial / reconciliation impact: `<Amount / orders requiring refund>`
+  - SLA / Error Budget burn: `<% of error budget consumed>`
 
-## 2. Dòng thời gian chi tiết & Bằng chứng Log (Timestamped Timeline & Sanitized Logs)
-| Thời điểm (UTC+7) | Sự kiện / Hành động | Nguồn bằng chứng (`trace_id` / Alert) |
+## 2. Timestamped Timeline & Sanitized Log Evidence
+| Timestamp (UTC+7) | Event / Action | Evidence Source (`trace_id` / Alert) |
 | --- | --- | --- |
-| `<HH:MM:SS>` | `<Sự kiện khởi phát>` | `<Alert / Metric link>` |
-| `<HH:MM:SS>` | `<Phát hiện & mở kênh sự cố>` | `<PagerDuty / Slack>` |
-| `<HH:MM:SS>` | `<Kích hoạt Kill-Switch / Rollback>` | `<Deploy / Config log>` |
-| `<HH:MM:SS>` | `<Xác nhận hệ thống ổn định & đối soát>` | `<Reconciliation query>` |
+| `<HH:MM:SS>` | `<Triggering event>` | `<Alert / Metric link>` |
+| `<HH:MM:SS>` | `<Detection & incident channel opened>` | `<PagerDuty / Slack>` |
+| `<HH:MM:SS>` | `<Kill-Switch / Rollback executed>` | `<Deploy / Config log>` |
+| `<HH:MM:SS>` | `<Service stability & reconciliation confirmed>` | `<Reconciliation query>` |
 
-### Mẫu Structured JSON Log đã che PII/Secret
+### Sanitized Structured JSON Log (PII/Secrets Redacted)
 ```json
 {
   "timestamp": "2026-04-12T13:02:14.281Z",
@@ -70,51 +70,51 @@ sequenceDiagram
 }
 ```
 
-## 3. Phân tích nguyên nhân gốc rễ (5-Whys — Tập trung vào Hệ thống)
-1. **Why 1:** `<Triệu chứng trực tiếp trên Production là gì?>`
-2. **Why 2:** `<Cơ chế kỹ thuật nào cho phép triệu chứng đó xảy ra?>`
-3. **Why 3:** `<Tại sao lớp kiểm soát ứng dụng / DB không chặn được?>`
-4. **Why 4:** `<Tại sao thiết kế / môi trường không bộc lộ điều này trước Go-Live?>`
-5. **Why 5 (Root Cause):** `<Nguyên nhân gốc rễ ở tầng kiến trúc, quy trình hoặc công cụ>`
+## 3. Root Cause Analysis (5-Whys — System-Focused)
+1. **Why 1:** `<What was the direct symptom observed in Production?>`
+2. **Why 2:** `<What technical mechanism allowed that symptom to occur?>`
+3. **Why 3:** `<Why did application / DB safeguards fail to block it?>`
+4. **Why 4:** `<Why did pre-release design or test environments fail to expose it?>`
+5. **Why 5 (Root Cause):** `<Underlying architectural, process, or tooling root cause>`
 
-## 4. Tại sao hệ thống kiểm thử của chúng ta bỏ lọt sự cố này? ("Why Did Our Tests Miss This?")
-| Tầng phòng vệ | Hiện trạng trước sự cố | Lỗ hổng thực sự (Gap) | Cách lấp lỗ hổng |
+## 4. "Why Did Our Tests Miss This?" (Test Gap Analysis)
+| Defense Layer | State Before Incident | Actual Gap | How We Close the Gap |
 | --- | --- | --- | --- |
-| **Unit Test** | `<Đã có gì?>` | `<Thiếu case gì?>` | `<Test cần bổ sung>` |
-| **API / Contract Test** | `<Đã có gì?>` | `<Thiếu case gì?>` | `<Test cần bổ sung>` |
-| **DB / Concurrency Test** | `<Đã có gì?>` | `<Thiếu case gì?>` | `<Test cần bổ sung>` |
-| **Performance / Chaos Test** | `<Đã có gì?>` | `<Thiếu case gì?>` | `<Test cần bổ sung>` |
-| **Staging Parity / Config** | `<Khác Prod ở đâu?>` | `<Thiếu điều kiện gì?>` | `<Cải tiến môi trường>` |
-| **Monitoring & Alerting** | `<Mất bao lâu mới phát hiện?>` | `<Thiếu alert gì?>` | `<Rule alert mới>` |
+| **Unit Tests** | `<Existing coverage>` | `<Missing scenario>` | `<New test to add>` |
+| **API / Contract Tests** | `<Existing coverage>` | `<Missing scenario>` | `<New test to add>` |
+| **DB / Concurrency Tests** | `<Existing coverage>` | `<Missing scenario>` | `<New test to add>` |
+| **Performance / Chaos Tests** | `<Existing coverage>` | `<Missing scenario>` | `<New test to add>` |
+| **Staging Parity / Config** | `<Differences vs Prod>` | `<Missing condition>` | `<Environment upgrade>` |
+| **Monitoring & Alerting** | `<Time to detect>` | `<Missing alert>` | `<New alert rule>` |
 
-## 5. Kế hoạch hành động & Bài test xác minh bắt buộc (Action Items & Verification Guards)
-| ID | Loại (Prevent / Detect / Mitigate) | Hành động kỹ thuật cụ thể | Chủ sở hữu | Hạn chót | Bài test / Tiêu chí xác minh (Verification Guard) | Trạng thái |
+## 5. Action Items & Mandatory Verification Guards
+| ID | Type (Prevent / Detect / Mitigate) | Concrete Engineering Action | Owner | Due Date | Mandatory Verification Guard | Status |
 | --- | :---: | --- | --- | :---: | --- | :---: |
-| `AI-01` | `Prevent` | `<Sửa code / DB / Contract>` | `<Tên>` | `<YYYY-MM-DD>` | `<Tên automated test chứng minh lỗi không thể tái diễn>` | `Open` |
+| `AI-01` | `Prevent` | `<Code / DB / Contract fix>` | `<Name>` | `<YYYY-MM-DD>` | `<Automated test proving the defect cannot recur>` | `Open` |
 ````
 
 ---
 
-## 2. Ví Dụ Thực Tế Đã Điền (`INC-2026-0412`: MiniShop Duplicate Order & Stock Oversell During Flash Sale Webhook Delay)
+## 2. Filled Real-World Example (`INC-2026-0412`: MiniShop ↔ Wallet ABC Duplicate Order & Stock Oversell During Flash Sale Webhook Delay)
 
-### Hồ Sơ Sự Cố `INC-2026-0412` (SEV-1 — Critical)
+### Incident Record `INC-2026-0412` (SEV-1 — Critical)
 
-| Thuộc tính | Nội dung |
+| Attribute | Details |
 | --- | --- |
-| **Thời gian sự cố** | `2026-04-12 20:00:05` → `2026-04-12 20:24:10 UTC+7` (**24 phút**) |
-| **Incident Commander** | Lê Hoàng Nam (SRE Lead) · **QA Post-Mortem Lead:** Nguyễn Minh Anh (Senior QA) |
-| **Tác động khách hàng** | **37 đơn hàng bị tạo trùng** (trừ tiền Ví ABC 2 lần), SKU `MS-FLASH-01` (quỹ 200 chiếc) bị **oversell xuống `-14` sản phẩm**. Toàn bộ 37 khách hàng đã được hoàn tiền tự động + tặng voucher bồi hoàn trong vòng 3 giờ. |
+| **Incident Window** | `2026-04-12 20:00:05` → `2026-04-12 20:24:10 UTC+7` (**24 minutes**) |
+| **Incident Commander** | Hoang Nam Le (SRE Lead) · **QA Post-Mortem Lead:** Minh Anh Nguyen (Senior QA) |
+| **Customer Impact** | **37 duplicate orders** created (Wallet ABC charged twice), SKU `MS-FLASH-01` (200-unit allocation) **oversold down to `-14` units**. All 37 affected customers received automated refunds plus compensation vouchers within 3 hours. |
 
-#### 1. Dòng Thời Gian & Log Tương Quan (`trace_id`)
+#### 1. Timeline & Correlated Log Evidence (`trace_id`)
 
-| Thời điểm (UTC+7) | Sự kiện & Hành động | Bằng chứng / Trace |
+| Timestamp (UTC+7) | Event & Action | Evidence / Trace |
 | --- | --- | --- |
-| `20:00:00` | Mở bán Flash Sale SKU `MS-FLASH-01` (200 đơn vị, lưu lượng tăng vọt 190 RPS). | Grafana `MiniShop-FlashSale` |
-| `20:01:42` | Độ trễ webhook & API xác nhận từ Ví ABC tăng đột biến từ `150ms` lên **`9.2s–14.1s`**. | `wallet_abc_p99 = 13840ms` |
-| `20:02:14` | Mobile App timeout sau `5s`, người dùng bấm "Thử lại" — App **tạo UUID `Idempotency-Key` mới** cho cùng giỏ hàng → 2 request chạy song song và vượt qua bước kiểm tra tồn kho. | `trace_id: trc-20260412-9f4a21c` |
-| `20:07:30` | Job đối soát phát hiện cảnh báo `STOCK_NEGATIVE` (`stock = -14`) và `DUPLICATE_WALLET_CAPTURE` (37 đơn). | Alert `PD-99412` |
-| `20:09:15` | SRE kích hoạt Kill-Switch `ff_wallet_abc_flash_sale = false`, chuyển toàn bộ traffic về COD/Thẻ. | Config Audit Log `#4418` |
-| `20:24:10` | Hoàn tất script khóa đơn trùng, khởi tạo hoàn tiền Ví ABC và xác nhận không còn đơn oversell mới. | Reconciliation Report `#2026-0412` |
+| `20:00:00` | Flash Sale opens for SKU `MS-FLASH-01` (200 units, traffic surges to 190 RPS). | Grafana `MiniShop-FlashSale` |
+| `20:01:42` | Wallet ABC confirmation API & webhook latency spikes from `150ms` to **`9.2s–14.1s`**. | `wallet_abc_p99 = 13840ms` |
+| `20:02:14` | Mobile App times out after `5s`; users tap "Retry" — App **generates a fresh UUID `Idempotency-Key`** for the same cart → 2 requests run concurrently and bypass inventory checks. | `trace_id: trc-20260412-9f4a21c` |
+| `20:07:30` | Reconciliation job triggers `STOCK_NEGATIVE` (`stock = -14`) and `DUPLICATE_WALLET_CAPTURE` (37 orders). | Alert `PD-99412` |
+| `20:09:15` | SRE flips Kill-Switch `ff_wallet_abc_flash_sale = false`, routing all checkout traffic to COD/Card. | Config Audit Log `#4418` |
+| `20:24:10` | Duplicate orders locked, Wallet ABC refunds initiated, and zero new oversells confirmed. | Reconciliation Report `#2026-0412` |
 
 ```json
 {
@@ -134,66 +134,66 @@ sequenceDiagram
 }
 ```
 
-#### 2. Phân Tích 5-Whys (Blameless — Systemic Root Cause)
-1. **Why 1:** Khách hàng bị trừ tiền 2 lần và tồn kho `MS-FLASH-01` âm `-14` trong Flash Sale.
-2. **Why 2:** Hai request `POST /orders` từ cùng một khách hàng (và nhiều khách hàng khác ở giây cuối) thực thi song song trên cùng hàng tồn kho `stock = 1`.
-3. **Why 3:** (a) Mobile Client tái sinh `Idempotency-Key` mới khi timeout `5s`, làm vô hiệu cơ chế chống trùng đơn ở Backend; và (b) Backend kiểm tra `SELECT stock FROM products` rồi mới chạy `UPDATE products SET stock = stock - qty` dưới mức cô lập mặc định `READ COMMITTED` mà không có điều kiện `AND stock >= qty` hay `CHECK (stock >= 0)`.
-4. **Why 4:** Bộ kiểm thử hiệu năng (`k6`) trước release dùng **stub Ví ABC có độ trễ cố định `150ms`**, không mô phỏng tình huống đối tác treo `10–14s` để kích hoạt nhánh retry từ client.
-5. **Why 5 (Root Cause):** Thiếu chuẩn thiết kế phòng thủ đa tầng: DB thiếu `CHECK (stock >= 0)` + atomic conditional `UPDATE`, Mobile-Backend thiếu hợp đồng lưu bền vững `Idempotency-Key` theo `cart_version`, và bộ test thiếu kịch bản **Chaos Latency + High-Concurrency Oversell**.
+#### 2. 5-Whys Analysis (Blameless — Systemic Root Cause)
+1. **Why 1:** Customers were double-charged and SKU `MS-FLASH-01` inventory dropped to `-14` during Flash Sale.
+2. **Why 2:** Two `POST /orders` requests from the same shopper (plus competing shoppers on the final unit) executed concurrently against `stock = 1`.
+3. **Why 3:** (a) The Mobile Client regenerated a brand-new `Idempotency-Key` after its `5s` timeout, defeating Backend deduplication; and (b) Backend ran `SELECT stock FROM products` followed by `UPDATE products SET stock = stock - qty` under default `READ COMMITTED` isolation without `AND stock >= qty` or a `CHECK (stock >= 0)` constraint.
+4. **Why 4:** Pre-release `k6` load tests used a **fixed `150ms` Wallet ABC stub**, never simulating `10–14s` partner stalls that trigger client-side retry behavior.
+5. **Why 5 (Root Cause):** Missing defense-in-depth standards: DB lacked `CHECK (stock >= 0)` + atomic conditional `UPDATE`, Mobile-Backend lacked a durable `Idempotency-Key` contract bound to `cart_version`, and the test suite lacked **Chaos Latency + High-Concurrency Oversell** coverage.
 
-#### 3. "Why Did Our Tests Miss This?" (Phân Tích 6 Lớp Lỗ Hổng Kiểm Thử)
+#### 3. "Why Did Our Tests Miss This?" (6-Layer Test Gap Analysis)
 
-| Tầng phòng vệ | Hiện trạng trước sự cố | Lỗ hổng thực sự (Why We Missed It) | Giải pháp lấp lỗ hổng |
+| Defense Layer | State Before Incident | Actual Gap (Why We Missed It) | How We Close the Gap |
 | --- | --- | --- | --- |
-| **Unit Test** | Có test hàm trừ tồn kho đơn luồng | Mock repository trả về kết quả tuần tự, không kiểm tra race condition đa luồng | Giữ Unit cho logic giá; đẩy concurrency test xuống tầng DB integration thật |
-| **API / Contract Test** | Có test gửi lặp **cùng** `Idempotency-Key` | Không có contract test cho kịch bản **client timeout + retry** và kiểm tra `Idempotency-Key` giữ nguyên theo `cart_id` | Bổ sung Playwright Mobile/API contract test ép timeout `5s` và xác minh client gửi lại **đúng key cũ** |
-| **DB / Concurrency Test** | Chạy các test SQL tuần tự 1 connection | Không có `CHECK (stock >= 0)` constraint và không test 20 kết nối bắn `POST /orders` đồng thời trên 1 SKU còn `stock = 5` | Thêm DB constraint `CHECK (stock >= 0)`, sửa thành `UPDATE ... WHERE stock >= $qty`, viết test 20 concurrent promises xác minh đúng 5 thành công, 15 trả `409` |
-| **Performance / Chaos Test** | Chạy `k6` 150 RPS với stub cố định `150ms` | Không có kịch bản **Chaos Slow Dependency** (stub trễ `12s` cho 15% request) nên không phát hiện mismatch timeout Client (`5s`) < Server (`15s`) | Thêm profile `k6` fault-injection (`latency = 12s`) và đồng bộ timeout chain: Client `8s` > Server Gateway `6s` > Wallet Call `4s` |
-| **Staging Parity** | DB Staging có ít SKU và chạy đơn worker | Chưa kích hoạt kịch bản Flash Sale nhiều user tranh mua 1 hot-SKU trên Staging | Bổ sung 1 kịch bản hot-SKU contention bắt buộc trước mỗi Flash Sale |
-| **Monitoring & Alerting** | Job đối soát chạy mỗi `15 phút` | Phát hiện chậm `5 phút 16 giây` sau khi bắt đầu oversell | Bổ sung metric real-time `stock_below_zero_events` (báo ngay `< 30 giây`) và alert `wallet_abc_p95 > 3s` |
+| **Unit Tests** | Single-threaded stock deduction tests existed | Mocked repository ran sequentially, hiding concurrent race conditions | Keep Unit tests for pricing logic; enforce concurrency tests at the real DB integration layer |
+| **API / Contract Tests** | Tested replaying the **same** `Idempotency-Key` | No contract test for **client timeout + retry** verifying `Idempotency-Key` stays pinned to `cart_id` | Add Playwright Mobile/API contract test injecting a `5s` timeout and asserting the retry sends the **identical key** |
+| **DB / Concurrency Tests** | SQL tests ran sequentially over 1 connection | Missing `CHECK (stock >= 0)` constraint and zero concurrent `POST /orders` contention tests on `stock = 5` | Add `CHECK (stock >= 0)`, switch to `UPDATE ... WHERE stock >= $qty`, and run 20 concurrent requests verifying exactly 5 succeed and 15 receive `409` |
+| **Performance / Chaos Tests** | Ran `k6` at 150 RPS with a flat `150ms` stub | Missing **Chaos Slow Dependency** profile (`12s` stub stall on 15% of traffic), hiding Client (`5s`) < Server (`15s`) timeout inversion | Add a `k6` fault-injection profile (`latency = 12s`) and align the timeout chain: Client `8s` > Order API `6s` > Wallet Call `4s` |
+| **Staging Parity** | Staging had sparse SKUs and a single worker | No pre-campaign hot-SKU contention drill on Staging | Mandate a hot-SKU concurrency drill before every Flash Sale |
+| **Monitoring & Alerting** | Reconciliation job ran every `15 min` | Took `5 min 16 sec` to detect overselling | Add real-time metric `stock_below_zero_events` (alert `< 30 sec`) and `wallet_abc_p95 > 3s` alert |
 
-#### 4. Kế Hoạch Hành Động & Bài Test Phòng Thủ Vĩnh Viễn (Action Items)
+#### 4. Action Items & Permanent Verification Guards
 
-| ID | Loại | Hành động kỹ thuật | Owner | Hạn chót | Bài test xác minh bắt buộc (Verification Guard) | Trạng thái |
+| ID | Type | Concrete Engineering Action | Owner | Due Date | Mandatory Verification Guard | Status |
 | --- | :---: | --- | --- | :---: | --- | :---: |
-| `AI-01` | `Prevent` | Thêm DB constraint `ALTER TABLE products ADD CONSTRAINT chk_stock_non_negative CHECK (stock >= 0)` và sửa query thành atomic `UPDATE products SET stock = stock - $1 WHERE id = $2 AND stock >= $1` | Trần Quốc Bảo | `2026-04-15` | `tests/db/stock-concurrency.spec.js`: bắn 20 request song song mua SKU `stock = 5` → bắt buộc đúng 5 thành công, 15 nhận `409`, `stock = 0` | Completed |
-| `AI-02` | `Prevent` | Mobile App cố định `Idempotency-Key = hash(user_id, cart_id, cart_version)` không tự sinh UUID mới khi bấm Retry | Đỗ Gia Huy (Mobile) | `2026-04-16` | `tests/e2e/checkout-retry-timeout.spec.ts`: stub timeout `5s` lần 1 → bấm Retry → assert header `Idempotency-Key` giống hệt lần 1 & DB chỉ có `1` order | Completed |
-| `AI-03` | `Prevent` | Cân chỉnh chuỗi timeout (`Wallet 4s` < `Order API 6s` < `Client 8s`) + Circuit Breaker khi Ví ABC trễ > `3s` | Trần Quốc Bảo | `2026-04-17` | `tests/perf/k6-wallet-chaos-delay.js`: bơm trễ `12s` vào stub Ví ABC → assert API fail-fast trong `4.2s`, không tạo đơn treo | Completed |
-| `AI-04` | `Detect` | Tạo Prometheus alert real-time `minishop_wallet_p95_ms > 3000` (1 phút) và `minishop_duplicate_payment_total > 0` (tức thì) | Lê Hoàng Nam | `2026-04-15` | Diễn tập alert trên Staging bằng fault-injection, xác nhận PagerDuty reo trong `< 45 giây` | Completed |
-| `AI-05` | `Prevent` | Cập nhật mục Concurrency & Timeout Chain vào [Shift-Left Design & RFC Review Checklist](design-and-rfc-review-checklist.md) | Nguyễn Minh Anh | `2026-04-18` | Đã merge PR cập nhật checklist và áp dụng cho mọi RFC từ Q2 | Completed |
+| `AI-01` | `Prevent` | Add DB constraint `ALTER TABLE products ADD CONSTRAINT chk_stock_non_negative CHECK (stock >= 0)` and update query to atomic `UPDATE products SET stock = stock - $1 WHERE id = $2 AND stock >= $1` | Quoc Bao Tran | `2026-04-15` | `tests/db/stock-concurrency.spec.js`: fire 20 parallel requests for SKU with `stock = 5` → assert exactly 5 succeed, 15 return `409`, final `stock = 0` | Completed |
+| `AI-02` | `Prevent` | Mobile App derives deterministic `Idempotency-Key = hash(user_id, cart_id, cart_version)` instead of regenerating UUIDs on Retry | Gia Huy Do (Mobile) | `2026-04-16` | `tests/e2e/checkout-retry-timeout.spec.ts`: stub `5s` timeout on attempt 1 → tap Retry → assert `Idempotency-Key` matches attempt 1 & DB holds exactly `1` order | Completed |
+| `AI-03` | `Prevent` | Align timeout hierarchy (`Wallet 4s` < `Order API 6s` < `Client 8s`) + Circuit Breaker when Wallet ABC latency > `3s` | Quoc Bao Tran | `2026-04-17` | `tests/perf/k6-wallet-chaos-delay.js`: inject `12s` delay in Wallet ABC stub → assert API fails fast within `4.2s` with zero dangling orders | Completed |
+| `AI-04` | `Detect` | Add real-time Prometheus alerts `minishop_wallet_p95_ms > 3000` (1 min) and `minishop_duplicate_payment_total > 0` (immediate) | Hoang Nam Le | `2026-04-15` | Fire fault-injection drill on Staging; verify PagerDuty pages within `< 45 sec` | Completed |
+| `AI-05` | `Prevent` | Add Concurrency & Timeout Chain checks to [Shift-Left Design & RFC Review Checklist](design-and-rfc-review-checklist.md) | Minh Anh Nguyen | `2026-04-18` | PR merged updating checklist and applied to all Q2 RFCs | Completed |
 
 ---
 
-## 3. Best Practices & Anti-patterns Cần Tránh
+## 3. Best Practices & Anti-Patterns to Avoid
 
-| Nên làm (Best Practice) | Tránh làm (Anti-pattern) |
+| Best Practice (Do) | Anti-Pattern (Avoid) |
 | --- | --- |
-| Tách rõ mục **"Why Did Our Tests Miss This?"** theo từng tầng (Unit/API/DB/Perf/Alerting) để cải tiến chiến lược test | Kết luận chung chung kiểu *"QA cần test kỹ hơn lần sau"* (câu này hoàn toàn vô tác dụng!) |
-| Mọi Action Item `Prevent` đều phải gắn với một **bài test tự động (Verification Guard)** chạy trên CI | Sửa nóng bug rồi đóng sự cố mà không viết regression test → 3 tháng sau lỗi quay lại |
-| Che toàn bộ PII/Token (`<REDACTED>`) trước khi dán JSON log vào tài liệu Post-Mortem | Dán nguyên log chứa số điện thoại, token ví hoặc email khách hàng lên Wiki công ty |
-| Hoàn tất và chia sẻ Post-Mortem trong vòng **48 giờ** khi ký ức và dữ liệu log còn đầy đủ | Để 2 tuần sau mới viết khi mọi người đã quên chi tiết dòng thời gian |
+| Break down **"Why Did Our Tests Miss This?"** layer by layer (Unit/API/DB/Perf/Alerting) to upgrade your test strategy | Writing empty takeaways like *"QA needs to test more carefully next time"* (completely ineffective!) |
+| Bind every `Prevent` Action Item to an **automated Verification Guard** running in CI | Pushing a hotfix and closing the incident with no regression test → the same bug returns 3 months later |
+| Redact all PII and tokens (`<REDACTED>`) before pasting JSON logs into the Post-Mortem | Pasting raw customer phone numbers, wallet tokens, or emails onto the internal wiki |
+| Publish and review the Post-Mortem within **48 hours** while logs and context are fresh | Waiting two weeks until timelines are fuzzy and momentum to fix root causes has faded |
 
 ---
 
-## 4. Phù Hợp Với Mô Hình SDLC & Quy Mô Team Nào?
+## 4. Which SDLC Models & Team Sizes Fit Best?
 
-| Mô hình / Quy mô | Hình thức áp dụng | Vì sao? |
+| SDLC Model / Team Size | How to Apply | Why? |
 | --- | --- | --- |
-| **Agile / Scrum / Kanban (Production SaaS / E-Commerce)** | **Bắt buộc cho mọi sự cố SEV-1 / SEV-2** (hoặc lỗi lọt Prod chạm tiền/dữ liệu) | Biến lỗi thực tế thành tài sản kỹ thuật giúp bộ test ngày càng sắc bén hơn. |
-| **Multi-Squad / Microservices** | **Họp Post-Mortem liên Squad** (Backend + Mobile + QA + SRE) | Phần lớn sự cố nghiêm trọng (như `INC-2026-0412`) nằm ở ranh giới giữa Client, Server, DB và đối tác. |
-| **Solo QA / Startup** | **Bản rút gọn 1 trang** (Timeline 5 dòng + 5-Whys + 2 Action Items + 1 Regression Test) | Startup không có nhiều nhân lực để mắc cùng một lỗi Production hai lần. |
-| **Enterprise / Fintech** | **Bắt buộc lưu hồ sơ kiểm toán sự cố** + theo dõi SLA hoàn tất Action Items | Đáp ứng yêu cầu quản trị rủi ro vận hành và chứng minh cải tiến liên tục (ISO 29119). |
+| **Agile / Scrum / Kanban (Production SaaS / E-Commerce)** | **Mandatory for every SEV-1 / SEV-2 incident** (or any Production escape touching money/data) | Converts painful real-world outages into durable test assets that continuously harden the platform. |
+| **Multi-Squad / Microservices** | **Joint Cross-Squad Post-Mortem** (Backend + Mobile + QA + SRE) | Most severe outages (like `INC-2026-0412`) happen at the boundaries between Client, Server, DB, and third-party gateways. |
+| **Solo QA / Startup** | **1-Page Compact Post-Mortem** (5-line Timeline + 5-Whys + 2 Action Items + 1 Regression Test) | Startups cannot afford to suffer the same Production outage twice. |
+| **Enterprise / Fintech** | **Formal Incident Audit Record** + SLA tracking for Action Item completion | Satisfies operational risk governance and demonstrates continuous improvement (ISO/IEC/IEEE 29119). |
 
 ---
 
-## 5. Checklist Tự Review Trước Khi Họp Post-Mortem
+## 5. Self-Review Checklist Before Holding Your Post-Mortem Review
 
-- [ ] Toàn bộ ngôn từ trong tài liệu đã đảm bảo **Blameless (không đổ lỗi cá nhân)**, chỉ tập trung vào lỗ hổng hệ thống, công cụ và quy trình?
-- [ ] Mọi log JSON / trace đính kèm đã được **che sạch PII & Secret (`<REDACTED>`)**?
-- [ ] Phần **"Why Did Our Tests Miss This?"** đã chỉ ra khoảng trống cụ thể ở từng tầng (Unit, API, DB, Perf, Alerting) thay vì nói chung chung?
-- [ ] Mỗi Action Item đều có **Named Owner, Due Date** và một **Verification Test / Alert Rule** cụ thể để ngăn tái diễn?
-- [ ] Các Action Item đã được tạo ticket Jira/GitHub Issue và đưa vào backlog sprint tới thay vì nằm im trên tài liệu?
+- [ ] Is the entire document strictly **Blameless**, focusing exclusively on systemic, tooling, and process gaps?
+- [ ] Have all attached JSON logs and traces been **scrubbed of PII and Secrets (`<REDACTED>`)**?
+- [ ] Does **"Why Did Our Tests Miss This?"** pinpoint concrete gaps across layers (Unit, API, DB, Perf, Alerting) instead of vague generalizations?
+- [ ] Does every Action Item specify a **Named Owner, Due Date**, and a concrete **Verification Test / Alert Rule** to prevent recurrence?
+- [ ] Have all Action Items been converted into tracked Jira/GitHub tickets scheduled into the upcoming sprint rather than left sitting in a doc?
 
 ---
 
-[← Design & RFC Review Checklist](design-and-rfc-review-checklist.md) · [🏠 Trang chủ](../README.md) · [Đọc tiếp: PR & Automation Review Rubric →](pr-and-automation-review-rubric.md)
+[← Design & RFC Review Checklist](design-and-rfc-review-checklist.md) · [🏠 Home](../README.md) · [Next: PR & Automation Review Rubric →](pr-and-automation-review-rubric.md)

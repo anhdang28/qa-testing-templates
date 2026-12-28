@@ -1,128 +1,128 @@
-# Template: Engineering Quality Metrics Framework (Hệ Thống Chỉ Số Chất Lượng Thực Chất)
+# Template: Engineering Quality Metrics Framework
 
-> **Chuẩn tham chiếu:** ISTQB CTFL v4.0.1 (Chương 5.3.1 — Metrics Used in Testing) · ISO/IEC 25010 (Software Product Quality) · DORA Engineering Metrics.  
-> **Khi nào template này cứu bạn?** Khi ban lãnh đạo muốn đo năng suất QA bằng *"số test case viết mỗi tuần"* hay *"số bug mỗi QA tìm được"*, hoặc báo cáo nào cũng khoe *"99% PASS"* trong khi khách hàng vẫn liên tục báo lỗi thanh toán trên Production. **Engineering Quality Metrics Framework** giúp Senior QA thiết kế một bộ chỉ số **trung thực, cân bằng và chống thao túng**, đo đúng chất lượng kỹ thuật thực sự của sản phẩm và sức khỏe của hệ thống kiểm thử.
+> **Standards Reference:** ISTQB CTFL v4.0.1 (Chapter 5.3.1 — Metrics Used in Testing) · ISO/IEC 25010 (Software Product Quality) · DORA Engineering Metrics.  
+> **When does this template save you?** When leadership wants to measure QA productivity by *"test cases written per week"* or *"bugs filed per QA"*, or when every status report boasts *"99% PASS"* while customers keep hitting checkout errors in Production. The **Engineering Quality Metrics Framework** helps Senior QA establish an **honest, balanced, gaming-resistant metrics system** that measures real product quality and test-system health.
 
 > [!CAUTION]
-> **Định luật Goodhart (Goodhart's Law):** *"Khi một chỉ số trở thành mục tiêu KPI thưởng/phạt, nó lập tức mất đi giá trị đo lường."*
-> - Đo **"Số lượng bug tìm được / QA"** → QA tách 1 lỗi thành 5 ticket vụn, Dev-QA đối đầu nhau thay vì phối hợp phòng lỗi từ sớm (Shift-Left).
-> - Đo **"Số test case viết ra"** → Đẻ ra hàng trăm test case trùng lặp, vô giá trị, không ai bảo trì nổi.
-> - Đo **"% Pass gộp chung"** → Che giấu Flaky Test (`Retry-Pass`) và che lấp lỗi nghiêm trọng nằm trong 1% thất bại.
+> **Goodhart's Law:** *"When a measure becomes a target, it ceases to be a good measure."*
+> - Measuring **"Bugs found per QA"** → QAs split 1 defect into 5 micro-tickets, turning Dev-QA collaboration into an adversarial game instead of preventing bugs early (Shift-Left).
+> - Measuring **"Total test cases written"** → Spawns hundreds of redundant, low-value tests nobody can maintain.
+> - Measuring **"Blended % Pass Rate"** → Hides Flaky Tests (`Retry-Pass`) and masks critical failures buried inside the remaining 1%.
 
 ```mermaid
 flowchart LR
-    V["Vanity Metrics (Số test case, Bug/QA, % Pass gộp)"] --> G["Goodhart's Law (Đánh bóng số liệu, Xanh giả)"]
-    G --> B["Văn hóa đối đầu + Lỗi lọt Production"]
-    E["Engineering Metrics (DER, CFR, MTTR, Flaky, CI p95, D/A/V Coverage)"] --> I["Phát hiện điểm nghẽn thực (Root Cause)"]
-    I --> C["Cải tiến quy trình + Phát hành an toàn và nhanh hơn"]
+    V["Vanity Metrics (Test Count, Bugs/QA, Blended % Pass)"] --> G["Goodhart's Law (Metric Gaming, False-Green Reports)"]
+    G --> B["Adversarial Culture + Production Escapes"]
+    E["Engineering Metrics (DER, CFR, MTTR, Flaky, CI p95, D/A/V Coverage)"] --> I["Surface Real Bottlenecks (Root Cause)"]
+    I --> C["Process Improvement + Safer, Faster Releases"]
 ```
 
 ---
 
-## 1. Mẫu Template Chuẩn (Copy-Paste Ready)
+## 1. Production-Ready Template (Copy-Paste Ready)
 
 ```markdown
-# Engineering Quality Metrics Framework — <Tên Sản Phẩm / Tổ Chức>
+# Engineering Quality Metrics Framework — <Product / Organization Name>
 
-| Thuộc tính | Nội dung |
+| Attribute | Details |
 | --- | --- |
-| **Chủ sở hữu (Owner)** | `<Senior QA / QA Lead + Engineering Manager>` |
-| **Chu kỳ tổng hợp** | `<Hàng Sprint (CI Health) & Hàng Quý (Executive Review)>` |
-| **Nguồn dữ liệu tự động** | `<Jira / GitHub Actions / Incident Tracker / Monitoring>` |
-| **Nguyên tắc sử dụng** | **Chỉ dùng để cải tiến hệ thống & quy trình — CẤM dùng để xếp hạng cá nhân.** |
+| **Owner** | `<Senior QA / QA Lead + Engineering Manager>` |
+| **Reporting Cadence** | `<Per Sprint (CI Health) & Quarterly (Executive Review)>` |
+| **Automated Data Sources** | `<Jira / GitHub Actions / Incident Tracker / Monitoring>` |
+| **Governance Principle** | **Used strictly to improve systems and processes — PROHIBITED for individual performance ranking.** |
 
-## 1. Bộ 6 chỉ số kỹ thuật cốt lõi (Core Engineering Quality Metrics)
-| Chỉ số | Công thức chuẩn | Mục tiêu (Target) | Ngưỡng cảnh báo (Action Trigger) | Ý nghĩa quản trị |
+## 1. Six Core Engineering Quality Metrics
+| Metric | Standard Formula | Target | Action Trigger | Governance Purpose |
 | --- | --- | :---: | :---: | --- |
-| **1. Defect Escape Rate (DER)** | `Prod Bugs / (Pre-Prod Bugs + Prod Bugs) × 100%` *(tách riêng P0/P1)* | `< 5%` tổng, `0%` P0 tiền/bảo mật | `>= 8%` hoặc `>= 1` P0 lọt Prod | Đo hiệu quả phòng vệ thực tế của toàn đội (Dev + QA) |
-| **2. Change Failure Rate (CFR)** | `Deploys gây Incident/Rollback/Hotfix / Tổng Deploys × 100%` | `< 10%` | `>= 15%` | Đo độ an toàn thực sự của quy trình phát hành (DORA) |
-| **3. MTTR (Mean Time to Restore)** | Trung vị (`p50`) & `p95` thời gian từ phát hiện sự cố đến khôi phục | `p50 < 30 phút` | `p50 > 60 phút` | Đo năng lực Observability, Kill-Switch & Rollback |
-| **4. Automation Flaky Rate** | `Số lượt Retry-Pass / Tổng lượt chạy Auto × 100%` *(tách khỏi `Passed 1st try`)* | `< 2%` | `>= 5%` → kích hoạt Flaky Freeze | Chống "xanh giả" và bảo vệ niềm tin của Dev vào CI Gate |
-| **5. CI Feedback Time (`p50` / `p95`)** | Thời gian từ lúc push PR đến khi PR Quality Gate trả kết quả | `p50 < 5p`, `p95 < 8p` | `p95 > 12 phút` | Bảo vệ tốc độ làm việc của Dev và ngăn tâm lý tắt/bỏ qua test |
-| **6. Honest Requirement Coverage** | Dùng **cùng mẫu số cố định `N`** (tổng yêu cầu trong scope): **`D/N`** (Designed), **`A/N`** (Automated), **`V/N`** (Verified mới trên RC), **`VA/A`** (Automated đang khỏe & đã verify) | P0: `D/N=100%`, `V/N=100%`, `VA/A>=95%` | `V/N < 100%` cho P0 hoặc `VA/A < 90%` | Chống gian lận mẫu số và làm rõ phần chưa được tự động hóa/kiểm chứng |
+| **1. Defect Escape Rate (DER)** | `Prod Bugs / (Pre-Prod Bugs + Prod Bugs) × 100%` *(segment P0/P1 separately)* | `< 5%` overall, `0%` P0 money/security | `>= 8%` or `>= 1` P0 in Prod | Measures real-world defense effectiveness of the whole team (Dev + QA) |
+| **2. Change Failure Rate (CFR)** | `Deploys causing Incident/Rollback/Hotfix / Total Deploys × 100%` | `< 10%` | `>= 15%` | Measures true release safety (DORA standard) |
+| **3. MTTR (Mean Time to Restore)** | Median (`p50`) & `p95` duration from incident detection to restoration | `p50 < 30 min` | `p50 > 60 min` | Measures Observability, Kill-Switch, and Rollback readiness |
+| **4. Automation Flaky Rate** | `Retry-Pass Runs / Total Auto Runs × 100%` *(kept separate from `Passed 1st try`)* | `< 2%` | `>= 5%` → trigger Flaky Freeze | Eliminates "false-green" runs and protects Dev trust in CI Gates |
+| **5. CI Feedback Time (`p50` / `p95`)** | Elapsed time from PR push to PR Quality Gate verdict | `p50 < 5m`, `p95 < 8m` | `p95 > 12 min` | Protects Dev velocity and discourages skipping or disabling tests |
+| **6. Honest Requirement Coverage** | Fixed shared denominator **`N`** (total in-scope requirements): **`D/N`** (Designed), **`A/N`** (Automated), **`V/N`** (Freshly verified on RC), **`VA/A`** (Healthy automated & verified) | P0: `D/N=100%`, `V/N=100%`, `VA/A>=95%` | `V/N < 100%` for P0 or `VA/A < 90%` | Prevents denominator manipulation and exposes unverified/unautomated gaps |
 
-## 2. Danh sách Chỉ số Ảo bị CẤM dùng làm KPI (Anti-Metrics & Guardrails)
-| Chỉ số ảo (Vanity Metric) | Hệ lụy phá hủy văn hóa (Goodhart's Law) | Chỉ số thay thế đúng |
+## 2. Prohibited Vanity Metrics & Guardrails (Anti-Metrics)
+| Vanity Metric | Cultural Damage (Goodhart's Law) | Healthy Replacement |
 | --- | --- | --- |
-| Số bug tìm được / mỗi QA | Khuyến khích tách bug vụn, giấu rủi ro ở Refinement để đợi Dev code xong mới log bug | **Defect Escape Rate (cấp team)** + **Shift-Left Defects Prevented** |
-| Tổng số test case viết ra | Phình tài liệu rác, trùng lặp, tăng chi phí bảo trì vô ích | **Honest Coverage (`D/N · A/N · V/N`)** theo mức độ rủi ro P0/P1 |
-| Tỷ lệ `% Pass` gộp chung | Ẩn `Retry-Pass` và làm mờ lỗi P0 nằm lẫn trong 1–2% fail | Tách riêng **`Passed 1st try` vs `Flaky (Retry-Pass)` vs `Product Fail`** |
-| Ép `100% Code Coverage` máy móc | Dev viết test không có assertion (assert-free tests) chỉ để qua gate | **Mutation / Branch coverage cho lõi nghiệp vụ + API/DB Oracle** |
+| Bugs filed per QA | Incentivizes ticket splitting and withholding risks during Refinement just to file bugs post-code | **Team Defect Escape Rate** + **Shift-Left Defects Prevented** |
+| Total test cases authored | Bloats redundant documentation and drives up useless maintenance cost | **Honest Coverage (`D/N · A/N · V/N`)** segmented by P0/P1 risk |
+| Blended `% Pass` rate | Conceals `Retry-Pass` flakes and buries P0 failures inside 1–2% failed runs | Separate **`Passed 1st try` vs `Flaky (Retry-Pass)` vs `Product Fail`** |
+| Mandated `100% Code Coverage` | Pushes Devs to write assertion-free tests solely to satisfy the gate | **Mutation / Branch coverage on core business logic + API/DB Oracles** |
 
-## 3. Bảng tổng hợp theo dõi theo Quý (Quarterly Quality Dashboard)
-| Chỉ số | Kỳ trước | Kỳ này | Mục tiêu | Xu hướng | Hành động cải tiến hệ thống |
+## 3. Quarterly Quality Dashboard
+| Metric | Prior Quarter | Current Quarter | Target | Trend | Systemic Improvement Action |
 | --- | :---: | :---: | :---: | :---: | --- |
-| Defect Escape Rate (Tổng / P0) | `<%>` | `<%>` | `< 5% / 0%` | ↗ / ↘ | `<Hành động gốc rễ>` |
-| Change Failure Rate (CFR) | `<%>` | `<%>` | `< 10%` | ↗ / ↘ | `<Hành động gốc rễ>` |
-| MTTR (`p50` / `p95`) | `<phút>` | `<phút>` | `< 30p` | ↗ / ↘ | `<Hành động gốc rễ>` |
-| Flaky Rate (`Retry-Pass`) | `<%>` | `<%>` | `< 2%` | ↗ / ↘ | `<Hành động gốc rễ>` |
-| CI Feedback Time (`p50` / `p95`) | `<phút>` | `<phút>` | `< 5p / 8p` | ↗ / ↘ | `<Hành động gốc rễ>` |
-| Honest Coverage (`D/N · A/N · V/N · VA/A`) | `<...>` | `<...>` | `<...>` | ↗ / ↘ | `<Hành động gốc rễ>` |
+| Defect Escape Rate (Total / P0) | `<%>` | `<%>` | `< 5% / 0%` | ↗ / ↘ | `<Root-cause action>` |
+| Change Failure Rate (CFR) | `<%>` | `<%>` | `< 10%` | ↗ / ↘ | `<Root-cause action>` |
+| MTTR (`p50` / `p95`) | `<min>` | `<min>` | `< 30m` | ↗ / ↘ | `<Root-cause action>` |
+| Flaky Rate (`Retry-Pass`) | `<%>` | `<%>` | `< 2%` | ↗ / ↘ | `<Root-cause action>` |
+| CI Feedback Time (`p50` / `p95`) | `<min>` | `<min>` | `< 5m / 8m` | ↗ / ↘ | `<Root-cause action>` |
+| Honest Coverage (`D/N · A/N · V/N · VA/A`) | `<...>` | `<...>` | `<...>` | ↗ / ↘ | `<Root-cause action>` |
 ```
 
 ---
 
-## 2. Ví Dụ Thực Tế Đã Điền (MiniShop — Bảng Chỉ Số Chất Lượng Quý Q4/2026)
+## 2. Filled Real-World Example (MiniShop ↔ Wallet ABC — Q4/2026 Quality Review)
 
-> *Bối cảnh:* Tổng kết chất lượng quý Q4/2026 cho nền tảng **MiniShop ↔ Ví điện tử ABC** (30 lần deploy Production, `N = 48` yêu cầu nghiệp vụ thuộc 6 Epic chính).
+> *Context:* Quarterly engineering quality review for **MiniShop ↔ Wallet ABC** (30 Production deployments, `N = 48` business requirements across 6 major Epics).
 
-### Bảng Điều Hành Chất Lượng Q4/2026 (So Sánh Với Q3/2026)
+### Q4/2026 Executive Quality Dashboard (Quarter-over-Quarter vs Q3/2026)
 
-| Chỉ số kỹ thuật | Q3/2026 | Q4/2026 | Mục tiêu | Trạng thái | Phân tích nguyên nhân & hành động Q1 |
+| Engineering Metric | Q3/2026 | Q4/2026 | Target | Status | Root-Cause Analysis & Q1 Action |
 | --- | :---: | :---: | :---: | :---: | --- |
-| **Defect Escape Rate (Tổng)** | `8.9%` *(7/79)* | **`5.2%`** *(4/77)* | `< 5.0%` | ⚠️ Gần đạt | Giảm 3.7 điểm % nhờ áp dụng Shift-Left RFC Review; 4 lỗi lọt đều là P2 UI/copy. |
-| **Defect Escape Rate (P0 Tiền/Quyền)** | `1 lỗi` | **`0%`** *(0/19)* | `0%` | ✅ Đạt | Đã bổ sung DB transaction & BOLA automation bắt buộc trên mọi PR. |
-| **Change Failure Rate (CFR)** | `14.3%` *(4/28)* | **`6.7%`** *(2/30)* | `< 10%` | ✅ Đạt | 2 lần rollback do lỗi config Redis và timeout Ví ABC; không có sự cố mất dữ liệu. |
-| **MTTR (`p50` / `p95`)** | `42p / 95p` | **`18p / 34p`** | `< 30p / 60p` | ✅ Đạt | Giảm hơn một nửa nhờ triển khai Kill-Switch Feature Flag và Structured JSON Logs. |
-| **Automation Health (`1st-try` / `Flaky`)** | `88.5%` / `7.8%` | **`94.8%` / `3.4%`** | `>= 96%` / `< 2%` | ⚠️ Cần hạ Flaky | Flaky giảm mạnh nhưng vẫn vượt ngưỡng `2%` do 2 test Playwright dùng chung SKU Flash Sale. |
-| **CI PR Feedback Time (`p50` / `p95`)** | `7m 10s / 13m 20s` | **`3m 40s / 6m 15s`** | `< 5m / 8m` | ✅ Đạt | Chuyển 35 test validation từ UI xuống API + bật Playwright sharding 2 workers. |
+| **Defect Escape Rate (Total)** | `8.9%` *(7/79)* | **`5.2%`** *(4/77)* | `< 5.0%` | ⚠️ Nearly Met | Dropped 3.7 percentage points via Shift-Left RFC Reviews; all 4 escapes were P2 UI/copy defects. |
+| **Defect Escape Rate (P0 Money/Authz)** | `1 bug` | **`0%`** *(0/19)* | `0%` | ✅ Met | Enforced mandatory DB transaction & BOLA automation on every PR. |
+| **Change Failure Rate (CFR)** | `14.3%` *(4/28)* | **`6.7%`** *(2/30)* | `< 10%` | ✅ Met | 2 rollbacks caused by Redis config drift and Wallet ABC timeout; zero data-loss incidents. |
+| **MTTR (`p50` / `p95`)** | `42m / 95m` | **`18m / 34m`** | `< 30m / 60m` | ✅ Met | Cut by over 50% after deploying Feature Flag Kill-Switches and Structured JSON Logs. |
+| **Automation Health (`1st-try` / `Flaky`)** | `88.5%` / `7.8%` | **`94.8%` / `3.4%`** | `>= 96%` / `< 2%` | ⚠️ Reduce Flaky | Major reduction, but still above `2%` because 2 Playwright specs share the same Flash Sale SKU. |
+| **CI PR Feedback Time (`p50` / `p95`)** | `7m 10s / 13m 20s` | **`3m 40s / 6m 15s`** | `< 5m / 8m` | ✅ Met | Shifted 35 validation checks from UI to API and enabled 2-worker Playwright sharding. |
 
-### Báo Cáo Độ Phủ Yêu Cầu Trung Thực (Honest Requirement Coverage — Cố Định Mẫu Số `N = 48`)
+### Honest Requirement Coverage Report (Fixed Denominator `N = 48`)
 
-| Phân tầng ưu tiên | Tổng yêu cầu (`N`) | Designed (`D/N`) | Automated (`A/N`) | Verified trên RC (`V/N`) | Auto khỏe & đã verify (`VA/A`) | Ghi chú minh bạch |
+| Risk Tier | Total Req (`N`) | Designed (`D/N`) | Automated (`A/N`) | Verified on RC (`V/N`) | Healthy Auto & Verified (`VA/A`) | Transparent Notes |
 | --- | :---: | :---: | :---: | :---: | :---: | --- |
-| **P0 (Thanh toán, Tồn kho, Auth)** | `16` | `16/16` (100%) | `16/16` (100%) | `16/16` (100%) | **`16/16` (100%)** | Không có case flaky ở nhóm P0 |
-| **P1 (Cart, Coupon, Search, Orders)** | `20` | `20/20` (100%) | `16/20` (80%) | `20/20` (100%) | **`14/16` (87.5%)** | 2 case UI đang quarantine (`QA-315`, `QA-319`), đã verify tay bổ sung |
-| **P2 (Banner, Copy, Export nội bộ)** | `12` | `10/12` (83.3%) | `2/12` (16.7%) | `9/12` (75.0%) | **`2/2` (100%)** | Chủ động giữ Manual theo [Automation ROI Matrix](automation-roi-decision-matrix.md); 3 mục P2 hoãn sang Q1 |
-| **Tổng toàn sản phẩm** | **`48`** | **`46/48` (95.8%)** | **`34/48` (70.8%)** | **`45/48` (93.8%)** | **`32/34` (94.1%)** | Không gộp mẫu số; không phóng đại `A/N` thành `V/N` |
+| **P0 (Payments, Inventory, Authz)** | `16` | `16/16` (100%) | `16/16` (100%) | `16/16` (100%) | **`16/16` (100%)** | Zero flaky tests in the P0 tier |
+| **P1 (Cart, Coupon, Search, Orders)** | `20` | `20/20` (100%) | `16/20` (80%) | `20/20` (100%) | **`14/16` (87.5%)** | 2 UI specs quarantined (`QA-315`, `QA-319`); covered by manual verification |
+| **P2 (Banners, Copy, Internal Export)** | `12` | `10/12` (83.3%) | `2/12` (16.7%) | `9/12` (75.0%) | **`2/2` (100%)** | Deliberately kept manual per [Automation ROI Matrix](automation-roi-decision-matrix.md); 3 P2 items deferred to Q1 |
+| **Product Total** | **`48`** | **`46/48` (95.8%)** | **`34/48` (70.8%)** | **`45/48` (93.8%)** | **`32/34` (94.1%)** | Fixed denominator preserved; `A/N` never conflated with `V/N` |
 
-### 3 Quyết Định Cải Tiến Kỹ Thuật Cho Q1 Dựa Trên Số Liệu Trên
-1. **Hạ Flaky Rate từ `3.4%` xuống `< 2.0%`:** Cô lập dữ liệu SKU theo `runId` trong 2 spec Playwright (`QA-315`, `QA-319`) và áp dụng bắt buộc [PR & Automation Review Rubric](pr-and-automation-review-rubric.md).
-2. **Đưa DER tổng xuống `< 4.0%`:** Bổ sung Visual Spot-Check Checklist 15 phút cho các thay đổi CSS/Responsive thuộc nhóm P2 trước khi merge.
-3. **Duy trì CI PR Gate `p95 < 8 phút`:** Áp dụng ngân sách thời gian chạy cho mọi PR thêm mới E2E test; đẩy các luồng ít biến động sang Nightly.
+### Three Data-Driven Engineering Improvements for Q1
+1. **Drive Flaky Rate from `3.4%` down to `< 2.0%`:** Isolate SKU data by `runId` in both Playwright specs (`QA-315`, `QA-319`) and enforce the [PR & Automation Review Rubric](pr-and-automation-review-rubric.md) on every test PR.
+2. **Lower Overall DER below `4.0%`:** Introduce a 15-minute Visual Spot-Check Checklist for P2 CSS/Responsive changes prior to merge.
+3. **Hold CI PR Gate `p95 < 8 min`:** Enforce a runtime budget on any PR adding E2E tests; move low-churn journeys to the Nightly suite.
 
 ---
 
-## 3. Best Practices & Anti-patterns Cần Tránh
+## 3. Best Practices & Anti-Patterns to Avoid
 
-| Nên làm (Best Practice) | Tránh làm (Anti-pattern) |
+| Best Practice (Do) | Anti-Pattern (Avoid) |
 | --- | --- |
-| Luôn theo dõi **bộ chỉ số cân bằng** (Tốc độ `CI Time` đi đôi với Độ tin cậy `DER / CFR / Flaky`) | Tối ưu 1 chỉ số duy nhất (ví dụ ép CI chạy 2 phút bằng cách tắt hết test tích hợp) |
-| Tách bạch **`Passed 1st try` vs `Flaky (Retry-Pass)`** trên mọi dashboard CI | Cấu hình `retries: 3` rồi báo cáo *"Automation ổn định 100%"* |
-| Dùng **cùng mẫu số cố định `N`** khi báo cáo `D/N`, `A/N`, `V/N` và thêm `VA/A` để đo sức khỏe bộ auto | Đổi mẫu số tùy tiện (lấy số case đã chạy làm mẫu số để ra `100%`) |
-| Tự động thu thập số liệu từ CI/Jira/Monitoring để đảm bảo khách quan và không tốn công đếm tay | Bắt QA ngồi điền bảng Excel đếm số liệu thủ công cuối mỗi tuần |
+| Always track a **balanced pair of metrics** (Speed `CI Time` paired with Reliability `DER / CFR / Flaky`) | Optimizing a single metric in isolation (e.g., hitting a 2-min CI target by turning off integration tests) |
+| Separate **`Passed 1st try` vs `Flaky (Retry-Pass)`** on every CI dashboard | Setting `retries: 3` and reporting *"100% stable automation"* |
+| Keep a **fixed shared denominator `N`** across `D/N`, `A/N`, `V/N` and report `VA/A` for suite health | Swapping denominators arbitrarily (dividing passed tests by executed tests to claim `100%`) |
+| Collect metrics automatically from CI/Jira/Monitoring for objectivity and zero manual toil | Asking QAs to hand-tally numbers into a spreadsheet every Friday |
 
 ---
 
-## 4. Phù Hợp Với Mô Hình SDLC & Quy Mô Team Nào?
+## 4. Which SDLC Models & Team Sizes Fit Best?
 
-| Mô hình / Quy mô | Hình thức áp dụng | Vì sao? |
+| SDLC Model / Team Size | How to Apply | Why? |
 | --- | --- | --- |
-| **Solo QA / Startup (1 QA)** | **Chọn 3 chỉ số sống còn:** DER (P0/P1), Flaky Rate, CI Feedback Time | Đủ gọn để không tốn công quản trị nhưng vẫn ngăn được bug nghiêm trọng và CI bị tắc. |
-| **Agile / Scrum (2–5 QA)** | **Áp dụng đủ 6 chỉ số**, review ngắn 15 phút ở Retrospective cuối mỗi tháng/quý | Biến cuộc thảo luận chất lượng từ cảm tính (*"dạo này thấy nhiều bug quá"*) sang dữ liệu có thể hành động. |
-| **Multi-Squad / Engineering Org (6+ QA)** | **Tích hợp Dashboard chung theo Squad** (chỉ so sánh xu hướng của chính Squad theo thời gian, không xếp hạng đối đầu giữa các Squad) | Giúp Engineering Leadership thấy rõ squad nào cần đầu tư hạ tầng test/observability thay vì đổ lỗi. |
-| **Enterprise / Regulated** | **Bổ sung đầy đủ Audit Trail & Honest Coverage (`D/N · A/N · V/N · VA/A`)** | Cung cấp bằng chứng chất lượng minh bạch cho kiểm toán nội bộ và đối tác. |
+| **Solo QA / Startup (1 QA)** | **Track 3 vital signs:** DER (P0/P1), Flaky Rate, CI Feedback Time | Lightweight enough to avoid overhead while preventing severe escapes and broken CI pipelines. |
+| **Agile / Scrum (2–5 QAs)** | **Track all 6 metrics**, reviewed for 15 minutes during monthly/quarterly Retrospectives | Shifts quality discussions from subjective impressions (*"feels buggy lately"*) to actionable engineering data. |
+| **Multi-Squad / Engineering Org (6+ QAs)** | **Unified per-Squad Dashboards** (compare each squad only against its own historical trend — never stack-rank squads against each other) | Helps Engineering Leadership spot which squads need test/observability investment rather than fueling blame. |
+| **Enterprise / Regulated** | **Pair with full Audit Trail & Honest Coverage (`D/N · A/N · V/N · VA/A`)** | Delivers transparent, auditable quality evidence for internal compliance and external partners. |
 
 ---
 
-## 5. Checklist Tự Review Trước Khi Công Bố Dashboard Chất Lượng
+## 5. Self-Review Checklist Before Publishing Your Quality Dashboard
 
-- [ ] Toàn bộ chỉ số trên dashboard đều đo **chất lượng hệ thống/sản phẩm** chứ không chứa bất kỳ KPI đánh giá cá nhân (như số bug/QA hay số test case/QA) nào?
-- [ ] Automation Pass Rate đã tách rạch ròi **`Passed 1st try`** và **`Flaky (Retry-Pass)`** chưa?
-- [ ] Độ phủ yêu cầu đã giữ **cùng mẫu số `N`** cho `D/N`, `A/N`, `V/N` và trình bày kèm `VA/A` chưa?
-- [ ] Mỗi chỉ số vượt ngưỡng cảnh báo (Action Trigger) đều có **phân tích nguyên nhân gốc rễ và hành động cải tiến cụ thể** đi kèm?
-- [ ] Số liệu đã được đối chiếu chéo với [Automation Test Report](../04-reporting/automation-test-report.md) và Incident Tracker để không lệch nhau?
+- [ ] Does every metric on the dashboard measure **system/product quality**, with zero individual-ranking KPIs (like bugs/QA or test cases/QA)?
+- [ ] Does Automation Pass Rate explicitly separate **`Passed 1st try`** from **`Flaky (Retry-Pass)`**?
+- [ ] Does Requirement Coverage preserve a **single fixed denominator `N`** across `D/N`, `A/N`, `V/N` alongside `VA/A`?
+- [ ] Does every metric that crossed its Action Trigger include a **root-cause analysis and concrete systemic action**?
+- [ ] Have all figures been cross-checked against the [Automation Test Report](../04-reporting/automation-test-report.md) and Incident Tracker for full consistency?
 
 ---
 
-[← Release Go / No-Go Brief](release-go-no-go-brief.md) · [🏠 Trang chủ](../README.md) · [Đọc tiếp: Design & RFC Review Checklist →](design-and-rfc-review-checklist.md)
+[← Release Go / No-Go Brief](release-go-no-go-brief.md) · [🏠 Home](../README.md) · [Next: Design & RFC Review Checklist →](design-and-rfc-review-checklist.md)

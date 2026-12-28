@@ -1,4 +1,4 @@
-# QA Testing Templates — Bộ Tài Liệu Kiểm Thử Chuẩn ISTQB & ISO 29119-3
+# QA Testing Templates — ISTQB & ISO 29119-3 Compliant Test Documentation Suite
 
 ![ISTQB](https://img.shields.io/badge/Standard-ISTQB_CTFL_v4.0.1-2563EB)
 ![ISO 29119-3](https://img.shields.io/badge/Reference-ISO%2FIEC%2FIEEE_29119--3-0F766E)
@@ -6,23 +6,25 @@
 ![Zero Dependencies](https://img.shields.io/badge/Validator-Node.js_Zero_Deps-339933?logo=node.js&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/CI-GitHub_Actions-2088FF?logo=githubactions&logoColor=white)
 
-> **Tài liệu kiểm thử tốt không đo bằng số trang — mà đo bằng việc nó giúp đội ngũ phát hiện rủi ro sớm hơn, tái hiện bug ngay lần đầu và ra quyết định Go / No-Go dựa trên bằng chứng trung thực.**
+> 🌐 **Language:** **English** (`main` branch) · [Tiếng Việt (`vi` branch)](https://github.com/anhdang28/qa-testing-templates/tree/vi)
 
-Repo tổng hợp trọn bộ **17 mẫu tài liệu QA cốt lõi & quản trị cấp Senior** bám sát chuẩn **ISTQB CTFL v4.0.1** và **ISO/IEC/IEEE 29119-3** — được biên soạn theo tư duy **QA Middle / Senior / Staff**. Khác với các kho template trống rỗng chỉ có khung bảng, **mỗi template trong repo này đều đi kèm đủ 6 phần thực chiến**:
+> **Great test documentation isn't measured by page count — it's measured by how early it uncovers risk, enables first-try bug reproduction, and drives honest, evidence-based Go / No-Go decisions.**
 
-1. **Định nghĩa & Chuẩn tham chiếu (ISTQB / ISO 29119-3)** — phân biệt rõ ranh giới giữa các loại tài liệu dễ nhầm lẫn.
-2. **Mẫu Template chuẩn (Copy-paste ready)** — dán thẳng vào Confluence, Jira, Notion, GitHub Wiki hoặc Google Docs.
-3. **Ví dụ thực tế đã điền hoàn chỉnh** trên cùng bài toán nghiệp vụ **MiniShop ↔ Ví điện tử ABC** (Checkout, Idempotency, Tồn kho, BOLA, Webhook HMAC, Performance SLO).
-4. **Best Practices & Anti-patterns** — những bẫy kinh điển khiến báo cáo gây hiểu nhầm hoặc test bị xanh giả.
-5. **Phù hợp với mô hình SDLC & Quy mô team nào? Vì sao?** — khi nào dùng bản đầy đủ, khi nào rút gọn, khi nào không nên viết.
-6. **Checklist tự review** trước khi gửi cho Stakeholder (PO, Dev Lead, Engineering Manager).
+This repository curates a complete suite of **17 core QA engineering and senior governance templates** aligned with **ISTQB CTFL v4.0.1** and **ISO/IEC/IEEE 29119-3** — authored from a **Mid / Senior / Staff QA** perspective. Unlike bare-bones template repos that only give you empty tables, **every template in this repo includes 6 battle-tested sections**:
+
+1. **Definition & Standard Reference (ISTQB / ISO 29119-3)** — draws crisp boundaries between commonly confused artifacts.
+2. **Production-Ready Template (Copy-Paste Ready)** — drop directly into Confluence, Jira, Notion, GitHub Wiki, or Google Docs.
+3. **Filled Real-World Example** grounded in a unified **MiniShop ↔ Wallet ABC** e-commerce payment domain (Checkout, Idempotency, Inventory, BOLA, HMAC Webhooks, Performance SLOs).
+4. **Best Practices & Anti-Patterns** — classic traps that create misleading reports or false-green test suites.
+5. **SDLC Model & Team Size Fit** — when to use the full version, when to trim it down, and when to skip it altogether.
+6. **Self-Review Checklist** before sharing with stakeholders (PO, Dev Lead, Engineering Manager).
 
 > [!NOTE]
-> **Minh bạch phạm vi:** Các ví dụ điền mẫu sử dụng hệ thống mô phỏng **MiniShop ↔ Ví ABC** (đồng bộ với chuỗi portfolio [api-testing](https://github.com/anhdang28/api-testing), [playwright-automation-testing](https://github.com/anhdang28/playwright-automation-testing), [database-testing](https://github.com/anhdang28/database-testing), [github-workflow-for-qa](https://github.com/anhdang28/github-workflow-for-qa), [javascript-for-qa](https://github.com/anhdang28/javascript-for-qa)) — không phải số liệu hay dữ liệu dự án production của công ty.
+> **Scope Transparency:** All filled examples use the simulated **MiniShop ↔ Wallet ABC** system (aligned across the portfolio repos [api-testing](https://github.com/anhdang28/api-testing), [playwright-automation-testing](https://github.com/anhdang28/playwright-automation-testing), [database-testing](https://github.com/anhdang28/database-testing), [github-workflow-for-qa](https://github.com/anhdang28/github-workflow-for-qa), and [javascript-for-qa](https://github.com/anhdang28/javascript-for-qa)) — not proprietary company metrics or production data.
 
 ---
 
-## Bản Đồ 17 Template Theo Vòng Đời Kiểm Thử & Quản Trị Chất Lượng
+## Map of All 17 Templates Across the Testing & Quality Governance Lifecycle
 
 ```mermaid
 flowchart LR
@@ -35,68 +37,68 @@ flowchart LR
 
 ---
 
-## Danh Mục Đầy Đủ 17 Template & Tài Liệu Hướng Dẫn
+## Complete Catalog of 17 Templates & Guides
 
-### 1. Nhóm Chiến Lược, Lập Kế Hoạch & Làm Rõ Yêu Cầu (`01-planning-and-strategy/`)
-| Template | Mục đích & Chuẩn ISTQB | Khi nào sử dụng? |
+### 1. Strategy, Planning & Requirements Clarification (`01-planning-and-strategy/`)
+| Template | Purpose & ISTQB Standard | When to Use |
 | --- | --- | --- |
-| **[Test Strategy](01-planning-and-strategy/test-strategy.md)** | Triết lý kiểm thử, phân tầng Unit/API/UI/Perf, RACI, công cụ & Quality Gates *(ISTQB Ch.5)* | Cấp sản phẩm / tổ chức; ổn định 6–12 tháng |
-| **[Test Plan](01-planning-and-strategy/test-plan.md)** | Scope (`In/Out`), Product/Project Risks, môi trường, Entry/Suspension/Exit Criteria & lịch trình *(ISO 29119-3)* | Cấp dự án / Epic / Major Release |
-| **[Stakeholder Q&A Log](01-planning-and-strategy/stakeholder-qa-log.md)** | Chốt điểm mơ hồ, edge case, phương án A/B và câu hỏi `Blocking` với PO/Dev/Partner *(ISTQB Ch.3 Shift-Left)* | Ngay trong Refinement / 3 Amigos trước khi code |
+| **[Test Strategy](01-planning-and-strategy/test-strategy.md)** | Testing philosophy, Unit/API/UI/Perf layering, RACI, tooling & Quality Gates *(ISTQB Ch.5)* | Product / org level; stable for 6–12 months |
+| **[Test Plan](01-planning-and-strategy/test-plan.md)** | Scope (`In/Out`), Product/Project Risks, environments, Entry/Suspension/Exit Criteria & schedule *(ISO 29119-3)* | Project / Epic / Major Release level |
+| **[Stakeholder Q&A Log](01-planning-and-strategy/stakeholder-qa-log.md)** | Resolve ambiguities, edge cases, Option A/B trade-offs & `Blocking` questions with PO/Dev/Partners *(ISTQB Ch.3 Shift-Left)* | During Refinement / 3 Amigos before writing code |
 
-### 2. Nhóm Thiết Kế Kiểm Thử (`02-test-design/`)
-| Template | Mục đích & Chuẩn ISTQB | Khi nào sử dụng? |
+### 2. Test Design (`02-test-design/`)
+| Template | Purpose & ISTQB Standard | When to Use |
 | --- | --- | --- |
-| **[Test Scenario & Exploratory Charter](02-test-design/test-scenario.md)** | High-level test conditions (*WHAT to test*) + Charter khám phá có timebox *(ISTQB Ch.1.4 & 4.4)* | Duyệt nhanh độ phủ đầu Sprint; khám phá UX/edge case |
-| **[Test Case (Chi tiết & BDD Agile)](02-test-design/test-case.md)** | Low-level reproducible steps, EP/BVA/Decision Table, Expected Source, Independent Oracle & Cleanup *(ISTQB Ch.4)* | Luồng P0/P1, tích hợp phức tạp, UAT/Audit |
-| **[Test Checklist](02-test-design/test-checklist.md)** | Danh mục kiểm nhanh theo rủi ro (Auth, Security, Data, Cross-Browser, Rollback) *(ISTQB Ch.4.4.3)* | Smoke, Regression nhanh, Pre-Release Gate |
+| **[Test Scenario & Exploratory Charter](02-test-design/test-scenario.md)** | High-level test conditions (*WHAT to test*) + timeboxed exploratory charters *(ISTQB Ch.1.4 & 4.4)* | Fast coverage alignment at Sprint kickoff; UX/edge-case exploration |
+| **[Test Case (Detailed & Agile BDD)](02-test-design/test-case.md)** | Low-level reproducible steps, EP/BVA/Decision Tables, Expected Source, Independent Oracle & Cleanup *(ISTQB Ch.4)* | P0/P1 flows, complex integrations, UAT/Audit |
+| **[Test Checklist](02-test-design/test-checklist.md)** | Risk-driven quick verification lists (Auth, Security, Data, Cross-Browser, Rollback) *(ISTQB Ch.4.4.3)* | Smoke, rapid Regression, Pre-Release Gate |
 
-### 3. Nhóm Quản Lý Lỗi (`03-defect-and-execution/`)
-| Template | Mục đích & Chuẩn ISTQB | Khi nào sử dụng? |
+### 3. Defect Management (`03-defect-and-execution/`)
+| Template | Purpose & ISTQB Standard | When to Use |
 | --- | --- | --- |
-| **[Bug Report](03-defect-and-execution/bug-report.md)** | Báo lỗi tái hiện ngay lần đầu: Steps, Expected vs Actual, cURL/DB/Trace đã che secret, Severity vs Priority *(ISTQB Ch.5.5)* | Mọi defect phát hiện trong quá trình kiểm thử |
+| **[Bug Report](03-defect-and-execution/bug-report.md)** | First-try reproducible defect reports: Steps, Expected vs Actual, redacted cURL/DB/Traces, Severity vs Priority *(ISTQB Ch.5.5)* | Every defect discovered during testing |
 
-### 4. Nhóm Báo Cáo Kiểm Thử (`04-reporting/`)
-| Template | Mục đích & Chuẩn ISTQB | Khi nào sử dụng? |
+### 4. Test Reporting (`04-reporting/`)
+| Template | Purpose & ISTQB Standard | When to Use |
 | --- | --- | --- |
-| **[Manual Test Report](04-reporting/manual-test-report.md)** | Tiến độ thực thi thủ công theo P0/P1/P2, RAG status, Exploratory & Blocker cần gỡ *(ISTQB Progress Report)* | Cuối ngày / giữa Sprint / cuối mỗi Cycle |
-| **[Automation Test Report](04-reporting/automation-test-report.md)** | Kết quả CI/CD, tách bạch **First-Pass vs Flaky (Retry-Pass)**, phân loại 4 nhóm lỗi & xu hướng *(ISTQB Ch.6)* | PR Gate, Nightly Regression, Weekly Health |
-| **[Performance Test Report](04-reporting/performance-test-report.md)** | Đối chiếu SLO với **`p50/p90/p95/p99`**, RPS, Error Rate, giám sát tài nguyên Server/DB & Bottleneck *(ISO 25010)* | Trước Flash Sale, thay đổi DB/kiến trúc, hệ thống tải cao |
-| **[Test Completion / Release Report](04-reporting/test-completion-report.md)** | Tổng hợp Manual + Auto + DB + Perf, đánh giá Exit Criteria, **Residual Risks** & Sign-Off **Go / No-Go** *(ISTQB Ch.5.3.2)* | Trước khi Go-Live Release / kết thúc Epic lớn |
+| **[Manual Test Report](04-reporting/manual-test-report.md)** | Manual execution progress by P0/P1/P2, RAG status, Exploratory findings & Blockers to unblock *(ISTQB Progress Report)* | End of day / mid-Sprint / end of each Cycle |
+| **[Automation Test Report](04-reporting/automation-test-report.md)** | CI/CD results separating **First-Pass vs Flaky (Retry-Pass)**, 4-bucket failure triage & trendlines *(ISTQB Ch.6)* | PR Gate, Nightly Regression, Weekly Health |
+| **[Performance Test Report](04-reporting/performance-test-report.md)** | SLO evaluation against **`p50/p90/p95/p99`**, RPS, Error Rate, Server/DB resource telemetry & Bottlenecks *(ISO 25010)* | Before Flash Sales, DB/architecture changes, high-traffic launches |
+| **[Test Completion / Release Report](04-reporting/test-completion-report.md)** | Synthesizes Manual + Auto + DB + Perf results, Exit Criteria audit, **Residual Risks** & **Go / No-Go** Sign-Off *(ISTQB Ch.5.3.2)* | Before Go-Live / wrapping up major Epics |
 
-### 5. Nhóm Quản Trị Chất Lượng & Ra Quyết Định Cấp Senior (`05-senior-governance/`)
-| Template | Mục đích & Chuẩn tham chiếu | Khi nào sử dụng? |
+### 5. Senior Quality Governance & Decision-Making (`05-senior-governance/`)
+| Template | Purpose & Standard Reference | When to Use |
 | --- | --- | --- |
-| **[Automation ROI Decision Matrix](05-senior-governance/automation-roi-decision-matrix.md)** | Chấm điểm **Nên / Không nên Automate** (Risk × Repeat × Stability × Observability vs Build/Maint Cost) *(ISTQB Ch.6 & CT-TAE)* | Lập kế hoạch Automation hàng quý / đầu Major Epic |
-| **[Release Go / No-Go Decision Brief](05-senior-governance/release-go-no-go-brief.md)** | Bản điều hành 1 trang: Blast Radius, Feature Flag, Canary `1%→5%→25%`, Kill-Switch, Rollback & Residual Risk Owners *(ISO 29119-3)* | Họp Go/No-Go 15 phút dưới áp lực deadline release lớn |
-| **[Engineering Quality Metrics Framework](05-senior-governance/quality-metrics-framework.md)** | Hệ chỉ số thực chất (DER, CFR, MTTR, Flaky Rate, CI `p50/p95`, Honest Coverage `D/N · A/N · V/N · VA/A`) & chống Goodhart's Law *(ISO 25010 / DORA)* | Review sức khỏe chất lượng hàng tháng / hàng quý |
-| **[Shift-Left Design & RFC Review Checklist](05-senior-governance/design-and-rfc-review-checklist.md)** | Rà soát RFC trước khi code: Testability, Observability/PII, Expand-and-Contract DB, Idempotency, Fallback & Authz *(ISTQB Ch.3)* | Technical Refinement / Architecture Review trước Sprint |
-| **[Blameless QA Incident Post-Mortem](05-senior-governance/incident-post-mortem-template.md)** | Phân tích sự cố không đổ lỗi: Timeline + JSON trace log, 5-Whys, **"Why Did Our Tests Miss This?"** & Verification Guards *(ISTQB Ch.5.5)* | Trong vòng 48 giờ sau mọi sự cố SEV-1 / SEV-2 |
-| **[Automation PR & Test Code Review Rubric](05-senior-governance/pr-and-automation-review-rubric.md)** | Thang chấm 6 chiều chặn False-Green, `waitForTimeout`, rò rỉ Secret/PII & mentoring Junior/Mid QA *(ISTQB Ch.3 & Ch.6)* | Mọi PR thêm/sửa Playwright, API, DB Automation |
+| **[Automation ROI Decision Matrix](05-senior-governance/automation-roi-decision-matrix.md)** | Scores **Automate vs Don't Automate** (Risk × Repeat × Stability × Observability vs Build/Maint Cost) *(ISTQB Ch.6 & CT-TAE)* | Quarterly automation planning / Major Epic kickoff |
+| **[Release Go / No-Go Decision Brief](05-senior-governance/release-go-no-go-brief.md)** | 1-page executive brief: Blast Radius, Feature Flags, Canary `1%→5%→25%`, Kill-Switch, Rollback & Residual Risk Owners *(ISO 29119-3)* | 15-minute Go/No-Go meetings under release deadline pressure |
+| **[Engineering Quality Metrics Framework](05-senior-governance/quality-metrics-framework.md)** | Meaningful metrics (DER, CFR, MTTR, Flaky Rate, CI `p50/p95`, Honest Coverage `D/N · A/N · V/N · VA/A`) with Goodhart's Law guardrails *(ISO 25010 / DORA)* | Monthly / quarterly engineering quality reviews |
+| **[Shift-Left Design & RFC Review Checklist](05-senior-governance/design-and-rfc-review-checklist.md)** | Pre-code RFC review: Testability, Observability/PII, Expand-and-Contract DB migrations, Idempotency, Fallbacks & Authz *(ISTQB Ch.3)* | Technical Refinement / Architecture Review before Sprint |
+| **[Blameless QA Incident Post-Mortem](05-senior-governance/incident-post-mortem-template.md)** | Blameless incident analysis: Timeline + JSON trace logs, 5-Whys, **"Why Did Our Tests Miss This?"** & Verification Guards *(ISTQB Ch.5.5)* | Within 48 hours of any SEV-1 / SEV-2 incident |
+| **[Automation PR & Test Code Review Rubric](05-senior-governance/pr-and-automation-review-rubric.md)** | 6-dimension rubric blocking False-Greens, `waitForTimeout`, Secret/PII leaks & mentoring Junior/Mid QA *(ISTQB Ch.3 & Ch.6)* | Every PR adding or modifying Playwright, API, or DB automation |
 
-### 6. Hướng Dẫn Lựa Chọn & Tùy Biến (`guides/`)
-- **[Ma trận chọn Template theo SDLC & Quy mô Team](guides/sdlc-and-team-size-matrix.md):** Bảng quyết định chi tiết giữa Agile/Scrum, Kanban/CI-CD, Waterfall/V-Model, Fintech/Outsourcing và từ Solo QA đến Enterprise + sơ đồ quyết định nhanh.
+### 6. Selection & Tailoring Guide (`guides/`)
+- **[Template Selection Matrix by SDLC & Team Size](guides/sdlc-and-team-size-matrix.md):** Detailed decision matrix across Agile/Scrum, Kanban/CI-CD, Waterfall/V-Model, Fintech/Outsourcing, and Solo QA through Enterprise — plus a quick decision flowchart.
 
 ---
 
-## Tư Duy QA Middle / Senior Thể Hiện Trong Bộ Template
+## Mid / Senior QA Mindset Embedded in This Suite
 
-- **Không chạy theo số lượng & "xanh giả":** Mọi báo cáo đều tách rõ `Executed` vs `Planned`, `Passed (1st try)` vs `Flaky (Retry-Pass)`, `Designed (D/N)` vs `Automated (A/N)` vs `Verified (V/N)`.
-- **Expected Result luôn có nguồn & Oracle độc lập:** Gắn nguồn PRD/OpenAPI/Q&A Log và kiểm chứng side effect (DB, tồn kho, payment ledger) thay vì chỉ tin HTTP status.
-- **Tư duy Performance & Observability bài bản:** Dùng Percentiles (`p95/p99`) đối chiếu SLO đã chốt, kết hợp dữ liệu Client-side + Server-side (DB lock/pool) và kiểm tra chính Load Generator không bị nghẽn.
-- **Bảo mật dữ liệu (Secret & PII Hygiene):** Mọi mẫu Bug Report, Trace, cURL và Report đều quy định che `<REDACTED>` cho token, mật khẩu và thông tin cá nhân khách hàng.
+- **No vanity counts or "false greens":** Every report separates `Executed` vs `Planned`, `Passed (1st try)` vs `Flaky (Retry-Pass)`, and `Designed (D/N)` vs `Automated (A/N)` vs `Verified (V/N)`.
+- **Expected results always have a source & an independent oracle:** Cite PRD/OpenAPI/Q&A Log sources and verify real side effects (DB rows, inventory, payment ledgers) rather than trusting an HTTP status code alone.
+- **Disciplined performance & observability practices:** Measure percentiles (`p95/p99`) against pre-agreed SLOs, correlate client-side + server-side telemetry (DB locks/connection pools), and verify the load generator itself isn't saturated.
+- **Secret & PII hygiene:** Every Bug Report, trace, cURL snippet, and report mandates `<REDACTED>` masking for tokens, passwords, and customer PII.
 
-### 3 Hiểu Lầm Phổ Biến Về Tài Liệu QA (Và Cách Repo Này Giải Quyết)
+### 3 Common Myths About QA Documentation (And How This Repo Solves Them)
 
-1. **"Làm Agile thì khỏi cần viết tài liệu!"** → *Sai.* Agile không cấm tài liệu — Agile ghét tài liệu **nặng nề, lỗi thời và không ai đọc**. Một bản Q&A Log gọn, 10 dòng Test Scenario duyệt đầu sprint hay 1 Release Checklist 20 mục chỉ tốn 30 phút nhưng cứu cả team khỏi hàng giờ cãi nhau cuối sprint.
-2. **"Cứ báo 98% PASS là yên tâm Go-Live!"** → *Nguy hiểm.* Nếu 2% thất bại rơi đúng vào luồng thanh toán P0 hoặc 15% trong số "PASS" thực chất là `Flaky (Retry-Pass)`, con số 98% đang đánh lừa lãnh đạo. Mọi mẫu report trong repo đều ép tách rõ theo **Ưu tiên (P0/P1/P2)** và **First-Pass vs Flaky**.
-3. **"Cóp đại template 10 trang trên mạng về điền cho đủ ô!"** → *Phản tác dụng.* Mỗi mô hình (Startup Solo QA vs Agile 5 QA vs Fintech Enterprise) có khẩu vị tài liệu khác nhau — hãy mở ngay [Ma trận chọn Template theo SDLC & Quy mô Team](guides/sdlc-and-team-size-matrix.md) để chọn đúng thứ team bạn thực sự cần.
+1. **"We do Agile, so we don't write documentation!"** → *False.* Agile doesn't ban documentation — Agile rejects **bloated, stale docs that nobody reads**. A crisp Q&A Log, a 10-line Test Scenario list reviewed at sprint kickoff, or a 20-item Release Checklist takes 30 minutes and saves the team hours of end-of-sprint debates.
+2. **"98% PASS means we're safe to Go-Live!"** → *Dangerous.* If the failing 2% hits P0 payment checkout or 15% of those "PASS" results are actually `Flaky (Retry-Pass)`, that 98% headline misleads leadership. Every reporting template in this repo forces a split by **Priority (P0/P1/P2)** and **First-Pass vs Flaky**.
+3. **"Just copy a 10-page template off the internet and fill every box!"** → *Counterproductive.* A Startup Solo QA, a 5-QA Agile squad, and a regulated Fintech Enterprise have vastly different documentation appetites — start with the [Template Selection Matrix by SDLC & Team Size](guides/sdlc-and-team-size-matrix.md) to pick only what your team actually needs.
 
 ---
 
-## Kiểm Chứng Tự Động Cấu Trúc Repo
+## Automated Repository Structure Verification
 
-Repo đi kèm script Node.js built-in (0 dependencies) chạy tự động trên GitHub Actions để đảm bảo **không có link nội bộ bị gãy** và **100% 17 template giữ đủ cấu trúc 6 phần chuẩn**:
+This repo ships with a validator script built on the Node.js built-in standard library (zero external dependencies) that runs automatically on GitHub Actions to guarantee **zero broken internal links** and **100% of all 17 templates preserve the full 6-part structure**:
 
 ```bash
 npm test
@@ -104,39 +106,39 @@ npm test
 
 ---
 
-## Cấu Trúc Thư Mục
+## Directory Structure
 
 ```text
 qa-testing-templates/
-├── .github/workflows/verify.yml              # CI tự động kiểm tra cấu trúc & liên kết
+├── .github/workflows/verify.yml              # CI workflow validating structure & links
 ├── 01-planning-and-strategy/
-│   ├── test-strategy.md                      # Chiến lược kiểm thử dài hạn
-│   ├── test-plan.md                          # Kế hoạch kiểm thử theo Release/Epic
-│   └── stakeholder-qa-log.md                 # Bảng Q&A làm rõ yêu cầu với Stakeholder
+│   ├── test-strategy.md                      # Long-term test strategy
+│   ├── test-plan.md                          # Release/Epic-scoped test plan
+│   └── stakeholder-qa-log.md                 # Stakeholder requirements clarification Q&A log
 ├── 02-test-design/
-│   ├── test-scenario.md                      # Kịch bản kiểm thử & Exploratory Charter
-│   ├── test-case.md                          # Test case chi tiết (ISO 29119-3) & BDD Agile
-│   └── test-checklist.md                     # Checklist kiểm nhanh theo rủi ro
+│   ├── test-scenario.md                      # Test scenarios & exploratory charters
+│   ├── test-case.md                          # Detailed (ISO 29119-3) & Agile BDD test cases
+│   └── test-checklist.md                     # Risk-based quick verification checklists
 ├── 03-defect-and-execution/
-│   └── bug-report.md                         # Bug report + Ma trận Severity vs Priority
+│   └── bug-report.md                         # Bug report template + Severity vs Priority matrix
 ├── 04-reporting/
-│   ├── manual-test-report.md                 # Báo cáo tiến độ Manual Testing
-│   ├── automation-test-report.md             # Báo cáo CI/CD Automation & Flaky Triage
-│   ├── performance-test-report.md            # Báo cáo Hiệu năng (SLO, p95/p99, Bottleneck)
-│   └── test-completion-report.md             # Báo cáo Tổng kết & Sign-Off Go/No-Go
+│   ├── manual-test-report.md                 # Manual testing progress report
+│   ├── automation-test-report.md             # CI/CD automation report & flaky triage
+│   ├── performance-test-report.md            # Performance test report (SLOs, p95/p99, bottlenecks)
+│   └── test-completion-report.md             # Test completion report & Go/No-Go sign-off
 ├── 05-senior-governance/
-│   ├── automation-roi-decision-matrix.md     # Ma trận ROI quyết định Nên / Không nên Automate
-│   ├── release-go-no-go-brief.md             # Bản điều hành 1 trang Go / No-Go & Rollout Guardrails
-│   ├── quality-metrics-framework.md          # Hệ thống chỉ số kỹ thuật (DER, CFR, MTTR, Flaky, Coverage)
-│   ├── design-and-rfc-review-checklist.md    # Checklist Shift-Left review RFC / Technical Design
-│   ├── incident-post-mortem-template.md      # Phân tích sự cố Blameless & lấp lỗ hổng kiểm thử
-│   └── pr-and-automation-review-rubric.md    # Khung 6 chiều review PR Automation & mentoring QA
+│   ├── automation-roi-decision-matrix.md     # ROI matrix for Automate vs Don't Automate decisions
+│   ├── release-go-no-go-brief.md             # 1-page executive Go / No-Go brief & rollout guardrails
+│   ├── quality-metrics-framework.md          # Engineering quality metrics (DER, CFR, MTTR, Flaky, Coverage)
+│   ├── design-and-rfc-review-checklist.md    # Shift-left RFC / technical design review checklist
+│   ├── incident-post-mortem-template.md      # Blameless post-mortem & test gap remediation
+│   └── pr-and-automation-review-rubric.md    # 6-dimension automation PR review rubric & QA mentoring
 ├── guides/
-│   └── sdlc-and-team-size-matrix.md          # Ma trận chọn template theo SDLC & Quy mô team
+│   └── sdlc-and-team-size-matrix.md          # Template selection matrix by SDLC & team size
 └── scripts/
-    └── validate-templates.mjs                # Validator tự động (Node.js built-in, 0 deps)
+    └── validate-templates.mjs                # Automated validator (Node.js built-in, zero deps)
 ```
 
 ---
 
-**Chuẩn & Tài liệu tham khảo gốc:** [ISTQB CTFL Syllabus v4.0.1](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf) · [ISO/IEC/IEEE 29119-3 (Test Documentation)](https://www.iso.org/standard/79429.html) · [ISO/IEC 25010 (Software Quality Model)](https://iso25000.com/index.php/en/iso-25000-standards/iso-25010) · [OWASP API Security Top 10:2023](https://api-security.owasp.org/editions/2023/en/0x11-t10/)
+**Authoritative Standards & References:** [ISTQB CTFL Syllabus v4.0.1](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf) · [ISO/IEC/IEEE 29119-3 (Test Documentation)](https://www.iso.org/standard/79429.html) · [ISO/IEC 25010 (Software Quality Model)](https://iso25000.com/index.php/en/iso-25000-standards/iso-25010) · [OWASP API Security Top 10:2023](https://api-security.owasp.org/editions/2023/en/0x11-t10/)

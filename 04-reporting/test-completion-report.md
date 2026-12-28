@@ -1,68 +1,68 @@
-# Template: Test Completion / Release Summary Report (Báo Cáo Tổng Kết & Quyết Định Go/No-Go)
+# Template: Test Completion / Release Summary Report (Go / No-Go Decision)
 
-> **Chuẩn tham chiếu:** ISTQB CTFL v4.0.1 (Chương 5.3.2 — Test Completion Report) · ISO/IEC/IEEE 29119-3 (Test Completion Report).  
-> **Khi nào template này cứu bạn?** Ngày Go-Live đang tới gần, sếp cần biết *"Lên sóng được chưa, còn rủi ro gì không?"* chỉ trong 2 phút đọc. **Test Completion Report** là bản tổng kết công tâm nhất của QA — gom gọn Manual, Automation, DB và Performance vào một bức tranh duy nhất, nói thẳng điều đã kiểm được, điều **chưa** kiểm được và phương án giữ an toàn sau khi bật cho người dùng.
+> **Reference Standard:** ISTQB CTFL v4.0.1 (Chapter 5.3.2 — Test Completion Report) · ISO/IEC/IEEE 29119-3 (Test Completion Report).  
+> **When does this template save you?** Go-Live is around the corner and leadership needs to know *"Are we ready to ship, and what risks remain?"* in a 2-minute read. A **Test Completion Report** is QA's most objective summary—unifying Manual, Automation, DB, and Performance results into a single view, stating candidly what was verified, what was **not** tested, and what safeguards will protect users after rollout.
 
 > [!IMPORTANT]
-> **Tư duy QA Lead / Senior theo chuẩn ISTQB:**
-> - **QA là người cung cấp bằng chứng rủi ro và khuyến nghị (`QA Recommendation`)**, còn **Business / Release Owner là người ra quyết định Go-Live** dựa trên khẩu vị rủi ro của tổ chức.
-> - **Không bao giờ dùng một con số `% Pass` duy nhất để tuyên bố "An toàn 100%".** Luôn trình bày đồng thời: **Requirement Coverage (`D/N · A/N · V/N`), Open Defects theo Severity, Flaky/Blocked và Residual Risks**.
+> **ISTQB-Aligned QA Lead / Senior Mindset:**
+> - **QA provides risk evidence and a recommendation (`QA Recommendation`)**, whereas **Business / the Release Owner makes the Go-Live decision** based on organizational risk appetite.
+> - **Never use a single `% Pass` metric to declare "100% Safe."** Always present together: **Requirement Coverage (`D/N · A/N · V/N`), Open Defects by Severity, Flaky/Blocked items, and Residual Risks**.
 
 ---
 
-## 1. Mẫu Template Chuẩn (Copy-Paste Ready)
+## 1. Production-Ready Template (Copy-Paste Ready)
 
 ```markdown
-# Test Completion Report — <Tên Release / Version>
+# Test Completion Report — <Release / Version Name>
 
-| Thuộc tính | Nội dung |
+| Attribute | Details |
 | --- | --- |
 | **Release / Version** | `<vX.Y.Z>` · Candidate Build / Commit: `<SHA>` |
-| **Test Plan tham chiếu** | `<Link Test Plan vX.Y>` |
-| **Thời gian kiểm thử** | `<YYYY-MM-DD>` đến `<YYYY-MM-DD>` |
-| **Người lập báo cáo** | `<QA Lead / QA Owner>` |
-| **Khuyến nghị QA (QA Recommendation)** | `✅ GO` / `⚠️ GO WITH ACCEPTED RISKS` / `🛑 NO-GO` |
+| **Referenced Test Plan** | `<Link to Test Plan vX.Y>` |
+| **Test Window** | `<YYYY-MM-DD>` to `<YYYY-MM-DD>` |
+| **Report Author** | `<QA Lead / QA Owner>` |
+| **QA Recommendation** | `✅ GO` / `⚠️ GO WITH ACCEPTED RISKS` / `🛑 NO-GO` |
 
-## 1. Tóm tắt điều hành (Executive Summary)
-- Đánh giá ngắn gọn trong 3–4 dòng: mục tiêu release, mức độ đạt Exit Criteria và lý do cốt lõi của khuyến nghị GO / NO-GO.
+## 1. Executive Summary
+- Concise 3–4 line assessment: release goal, Exit Criteria attainment, and the core rationale behind the GO / NO-GO recommendation.
 
-## 2. Đánh giá tiêu chí hoàn tất (Exit Criteria Evaluation)
-| Tiêu chí Exit (từ Test Plan) | Mục tiêu | Thực tế đạt được | Trạng thái |
+## 2. Exit Criteria Evaluation
+| Exit Criterion (from Test Plan) | Target | Actual Result | Status |
 | --- | --- | --- | :---: |
-| Thực thi & Pass các case P0 | 100% PASS | <X/Y PASS> | ✅ Đạt / ❌ Chưa đạt |
-| Lỗi Critical / Blocker mở | 0 lỗi | <N lỗi> | ✅ Đạt / ❌ Chưa đạt |
-| CI Automation Regression | Pass (0 product fail) | <Link CI Run> | ✅ Đạt / ⚠️ Có Flaky |
-| Performance SLO | p95 < ...ms, err < ...% | <Link Perf Report> | ✅ Đạt / ❌ Chưa đạt |
+| P0 Test Case Execution & Pass | 100% PASS | <X/Y PASS> | ✅ Met / ❌ Not Met |
+| Open Critical / Blocker Defects | 0 defects | <N defects> | ✅ Met / ❌ Not Met |
+| CI Automation Regression | Pass (0 product failures) | <CI Run Link> | ✅ Met / ⚠️ Has Flaky |
+| Performance SLO | p95 < ...ms, err < ...% | <Perf Report Link> | ✅ Met / ❌ Not Met |
 
-## 3. Tổng hợp kết quả theo các loại kiểm thử (Consolidated Test Results)
-| Loại kiểm thử | Phạm vi | Executed | Passed | Flaky / Retry | Failed | Blocked / Not Run | Báo cáo chi tiết |
+## 3. Consolidated Test Results by Test Type
+| Test Type | Scope | Executed | Passed | Flaky / Retry | Failed | Blocked / Not Run | Detailed Report |
 | --- | --- | :---: | :---: | :---: | :---: | :---: | --- |
 | Manual Functional & Exploratory | <...> | 0 | 0 | — | 0 | 0 | [Manual Report](manual-test-report.md) |
 | Automation (Unit / API / UI) | <...> | 0 | 0 | 0 | 0 | 0 | [Automation Report](automation-test-report.md) |
-| Database & Migration | <...> | 0 | 0 | — | 0 | 0 | <Link SQL / Migration log> |
+| Database & Migration | <...> | 0 | 0 | — | 0 | 0 | <SQL / Migration Log Link> |
 | Performance / Security | <...> | — | — | — | — | — | [Perf Report](performance-test-report.md) |
 
-## 4. Độ phủ yêu cầu (Requirement Traceability — không trộn mẫu số)
-- Tổng số yêu cầu trong scope (`N`): `<N>`
-- Đã thiết kế test đầy đủ (`D/N`): `<D/N>`
-- Đã tự động hóa (`A/N`): `<A/N>`
-- Đã kiểm chứng có bằng chứng mới trên bản RC (`V/N`): `<V/N>`
+## 4. Requirement Traceability (Never Mix Denominators)
+- Total requirements in scope (`N`): `<N>`
+- Fully designed (`D/N`): `<D/N>`
+- Automated (`A/N`): `<A/N>`
+- Verified with fresh evidence on RC build (`V/N`): `<V/N>`
 
-## 5. Danh sách lỗi đã sửa & Lỗi còn tồn (Known / Deferred Defects)
-| Bug ID | Severity / Priority | Mô tả | Trạng thái | Workaround / Kế hoạch xử lý |
+## 5. Fixed & Known / Deferred Defects
+| Bug ID | Severity / Priority | Description | Status | Workaround / Follow-Up Plan |
 | --- | :---: | --- | :---: | --- |
-| BUG-XX | Medium / P2 | <...> | Deferred to vX.Y+1 | <Workaround cho CSKH / Fix ở sprint sau> |
+| BUG-XX | Medium / P2 | <...> | Deferred to vX.Y+1 | <Workaround for Customer Support / Fix in next sprint> |
 
-## 6. Rủi ro còn lại & Biện pháp kiểm soát sau Go-Live (Residual Risks & Rollout Safeguards)
-| Rủi ro còn lại | Nguyên nhân (Chưa test được / Giới hạn môi trường) | Mức độ | Biện pháp giảm thiểu khi Go-Live |
+## 6. Residual Risks & Post-Go-Live Safeguards
+| Residual Risk | Reason (Untested / Env Limitation) | Risk Level | Go-Live Mitigation |
 | --- | --- | :---: | --- |
-| <Rủi ro 1> | <Ví dụ: chưa có traffic prod thật> | Medium | <Canary rollout 10% traffic + Feature Flag tắt nhanh + Alert đối soát 15p/lần> |
+| <Risk 1> | <Example: no live prod traffic yet> | Medium | <10% Canary rollout + instant kill-switch Feature Flag + 15-min reconciliation alert> |
 
-## 7. Bài học rút ra (Lessons Learned — ISTQB 5.3.2)
-- Điểm làm tốt cần duy trì & 1–2 cải tiến quy trình cho release sau.
+## 7. Lessons Learned (ISTQB 5.3.2)
+- What went well to keep doing, plus 1–2 process improvements for the next release.
 
-## 8. Phê duyệt phát hành (Release Sign-Off)
-| Vai trò | Họ tên | Quyết định | Ngày & Ghi chú |
+## 8. Release Sign-Off
+| Role | Name | Decision | Date & Notes |
 | --- | --- | :---: | --- |
 | QA Lead | <...> | `GO WITH RISKS` | <YYYY-MM-DD> |
 | Engineering Lead | <...> | `Approved` | <YYYY-MM-DD> |
@@ -71,71 +71,71 @@
 
 ---
 
-## 2. Ví Dụ Thực Tế Đã Điền (MiniShop Release v2.4 — Thanh Toán Ví ABC)
+## 2. Filled Real-World Example (MiniShop Release v2.4 — Wallet ABC Payment)
 
 ### Test Completion Report — MiniShop Release `v2.4.0-rc2` (`commit 9c3e11a`)
-- **Thời gian test:** `2026-12-01` → `2026-12-04`
-- **Khuyến nghị QA:** `⚠️ GO WITH ACCEPTED RISKS` *(Đạt toàn bộ Exit Criteria P0 sau khi sửa `BUG-2408` và tối ưu DB lock; còn 1 lỗi UX P2 hoãn sang `v2.4.1` và 1 rủi ro kiểm soát bằng Canary Rollout).*
+- **Test Window:** `2026-12-01` → `2026-12-04`
+- **QA Recommendation:** `⚠️ GO WITH ACCEPTED RISKS` *(All P0 Exit Criteria met after fixing `BUG-2408` and resolving the DB lock bottleneck; 1 P2 UX defect deferred to `v2.4.1` and 1 residual risk mitigated via Canary Rollout).*
 
-#### 1. Đánh giá Exit Criteria
+#### 1. Exit Criteria Evaluation
 
-| Tiêu chí Exit | Mục tiêu | Thực tế trên `v2.4.0-rc2` | Trạng thái |
+| Exit Criterion | Target | Actual on `v2.4.0-rc2` | Status |
 | --- | --- | --- | :---: |
-| Test Cases P0 | 100% PASS (`18/18`) | **18/18 PASS** (đã retest `BUG-2408` & thông Sandbox ví ABC) | ✅ Đạt |
-| Open Critical / Blocker Bugs | `0` lỗi | **0** lỗi mở (`BUG-2408` đã Closed & Verified) | ✅ Đạt |
-| CI Automation Suite | Pass, 0 product fail | **54/54 PASS** (53 first-try + 1 flaky `UI-02` đã cô lập không phải product bug) | ✅ Đạt |
-| Performance SLO (`POST /orders`) | `p95 < 400ms`, `err < 0.5%` ở 150 RPS | Sau tách DB lock: **`p95 = 215ms`**, **`err = 0.08%`** | ✅ Đạt |
-| DB Migration & Reconciliation | 0 mismatch trên bản sao Staging | Migration `002` PASS, 0 dòng lệch `orders ↔ items ↔ payments` | ✅ Đạt |
+| P0 Test Cases | 100% PASS (`18/18`) | **18/18 PASS** (`BUG-2408` retested & Wallet ABC Sandbox unblocked) | ✅ Met |
+| Open Critical / Blocker Bugs | `0` defects | **0** open (`BUG-2408` Closed & Verified) | ✅ Met |
+| CI Automation Suite | Pass, 0 product failures | **54/54 PASS** (53 first-try + 1 flaky `UI-02` isolated as non-product bug) | ✅ Met |
+| Performance SLO (`POST /orders`) | `p95 < 400ms`, `err < 0.5%` at 150 RPS | After DB lock fix: **`p95 = 215ms`**, **`err = 0.08%`** | ✅ Met |
+| DB Migration & Reconciliation | 0 mismatches on Staging replica | Migration `002` PASS, 0 mismatched rows across `orders ↔ items ↔ payments` | ✅ Met |
 
-#### 2. Tổng hợp kết quả đa tầng & Độ phủ yêu cầu
+#### 2. Multi-Layer Results & Requirement Coverage
 
-- **Requirement Coverage (`REQ-101..106`, mẫu số cố định `N = 6`):** Đã thiết kế đầy đủ **`6/6` (`D/N`)** · Đã tự động hóa **`5/6` (`A/N`)** *(trừ `REQ-106` kiểm tra UX thủ công)* · Đã kiểm chứng có bằng chứng mới trên `v2.4.0-rc2` **`6/6` (`V/N`)**. Câu hỏi chặn `QA-04` đã được PO & đối tác chốt giữ trạng thái `CANCELLED` và kích hoạt luồng hoàn tiền tự động.
+- **Requirement Coverage (`REQ-101..106`, fixed denominator `N = 6`):** Fully designed **`6/6` (`D/N`)** · Automated **`5/6` (`A/N`)** *(excluding `REQ-106` manual UX check)* · Verified with fresh evidence on `v2.4.0-rc2` **`6/6` (`V/N`)**. Blocking question `QA-04` was resolved by PO & partner: keep status `CANCELLED` and trigger automated refund flow.
 
-| Loại kiểm thử | Executed | Passed | Flaky | Failed | Blocked / Not Run | Ghi chú |
+| Test Type | Executed | Passed | Flaky | Failed | Blocked / Not Run | Notes |
 | --- | :---: | :---: | :---: | :---: | :---: | --- |
-| Manual Functional & Exploratory | 42/42 | 41 | — | 1 *(P2)* | 0 | 1 lỗi UX `BUG-2412` hoãn sang `v2.4.1` |
-| Automation (Unit + Playwright + Newman) | 54/54 | 53 | 1 (`UI-02`) | 0 | 0 | `QA-315` xử lý timing double-click ở sprint tới |
+| Manual Functional & Exploratory | 42/42 | 41 | — | 1 *(P2)* | 0 | 1 UX defect `BUG-2412` deferred to `v2.4.1` |
+| Automation (Unit + Playwright + Newman) | 54/54 | 53 | 1 (`UI-02`) | 0 | 0 | `QA-315` tracks double-click timing fix next sprint |
 | Database Integrity & Migration | 14/14 | 14 | — | 0 | 0 | SQLite + Staging PG 16 snapshot |
-| Performance Load Test (`k6`) | 3 endpoints | 3 | — | 0 | 0 | Retest sau khi sửa DB transaction lock |
+| Performance Load Test (`k6`) | 3 endpoints | 3 | — | 0 | 0 | Retested after fixing DB transaction lock |
 
-#### 3. Lỗi còn tồn & Rủi ro còn lại (Residual Risks)
-- **Known Defect (`BUG-2412` — Medium / P2):** Nút "Đặt hàng" thiếu loading spinner khi mạng Slow 3G (chức năng idempotency vẫn chặn trùng đơn đúng; PO đồng ý hoãn sang `v2.4.1`).
-- **Residual Risk #1:** Sandbox ví ABC không mô phỏng được tải 150 RPS thật nên Performance Test dùng stub ví có độ trễ cố định `150ms`. **Biện pháp kiểm soát:** Bật Feature Flag `wallet_abc_enabled` theo **Canary Rollout (`10% → 50% → 100%`)**, giám sát dashboard timeout & job đối soát tự động mỗi 15 phút trong 48 giờ đầu.
+#### 3. Deferred Defects & Residual Risks
+- **Known Defect (`BUG-2412` — Medium / P2):** The "Place Order" button lacks a loading spinner on Slow 3G (idempotency still prevents duplicate orders properly; PO approved deferring to `v2.4.1`).
+- **Residual Risk #1:** Wallet ABC Sandbox cannot simulate real 150 RPS load, so Performance Testing used a wallet stub with a fixed `150ms` latency. **Mitigation:** Roll out Feature Flag `wallet_abc_enabled` via **Canary Rollout (`10% → 50% → 100%`)**, monitoring timeout dashboards and running an automated reconciliation job every 15 minutes during the first 48 hours.
 
-#### 4. Bài học rút ra (Lessons Learned)
-- **Làm tốt:** Đặt câu hỏi `QA-01..05` ngay từ Refinement giúp chốt sớm mã lỗi `404` BOLA và `409` idempotency conflict trước khi Dev viết code.
-- **Cần cải thiện:** Xin whitelist IP Staging tới Sandbox đối tác trước tối thiểu 1 tuần thay vì đợi đến ngày Execution mới phát hiện bị chặn mạng.
+#### 4. Lessons Learned
+- **What went well:** Raising open questions `QA-01..05` during Refinement aligned the team early on `404` BOLA handling and `409` idempotency conflicts before code was written.
+- **What to improve:** Request Staging IP whitelisting to partner Sandboxes at least 1 week in advance instead of discovering network blocks on Execution day.
 
 ---
 
-## 3. Best Practices & Anti-patterns Cần Tránh
+## 3. Best Practices & Anti-Patterns to Avoid
 
-| Nên làm (Best Practice) | Tránh làm (Anti-pattern) |
+| Best Practice (Do) | Anti-Pattern (Avoid) |
 | --- | --- |
-| Trình bày **trung thực cả phần chưa test được (Residual Risks)** cùng phương án kiểm soát (Feature Flag, Canary, Rollback) | Che giấu rủi ro hoặc hứa hẹn *"Chắc chắn không có lỗi trên Production"* |
-| Đính kèm **link dẫn chứng** sang Manual Report, Automation CI Run, Performance Report và Jira filter | Nhồi toàn bộ danh sách 200 test case vào email tổng kết khiến lãnh đạo không đọc nổi |
-| Có mục **Lessons Learned** ngắn gọn (2–3 ý) để cải tiến quy trình cho các release tiếp theo (chuẩn ISTQB) | Đóng release xong là quên luôn những điểm nghẽn môi trường vừa mắc phải |
-| Ghi rõ **AI là người ra quyết định Go-Live** ở bảng Sign-off (QA khuyến nghị, PO/Release Owner phê duyệt) | Để QA tự gánh trách nhiệm ký quyết định kinh doanh khi vẫn còn lỗi chưa chốt |
+| Candidly disclose **what could not be tested (Residual Risks)** alongside rollout controls (Feature Flag, Canary, Rollback) | Hiding risks or promising *"Zero bugs guaranteed in Production"* |
+| Include **links to evidence**: Manual Report, Automation CI Run, Performance Report, and Jira filters | Pasting a 200-row test case list into the summary email so leadership cannot read it |
+| Include a brief **Lessons Learned** section (2–3 bullets) to improve future release cycles (ISTQB standard) | Closing the release and immediately forgetting the environment bottlenecks you just hit |
+| Make clear **WHO owns the Go-Live decision** in the Sign-Off table (QA recommends; PO/Release Owner approves) | Letting QA shoulder unilateral sign-off for a business decision while open risks remain |
 
 ---
 
-## 4. Phù Hợp Với Mô Hình SDLC & Quy Mô Team Nào?
+## 4. Which SDLC Models & Team Sizes Fit Best?
 
-| Mô hình / Quy mô | Hình thức áp dụng | Vì sao? |
+| Model / Team Size | Format to Use | Why? |
 | --- | --- | --- |
-| **Waterfall / V-Model / Enterprise / Regulated** | **Bắt buộc bản đầy đủ có chữ ký Sign-off** | Là bằng chứng kiểm toán bắt buộc trước khi chuyển giao lên Production. |
-| **Agile / Scrum (Major Release / Cuối Epic / Release Mobile App lên Store)** | **Bắt buộc bản gọn (1–2 trang trên Confluence + link gửi Slack)** | Đặc biệt quan trọng với Mobile App (không thể rollback tức thì như Web) hoặc tính năng liên quan tiền/bảo mật. |
-| **Kanban / Continuous Deployment (Deploy 10 lần/ngày)** | **Tự động hóa Release Gate trên CI/CD**; chỉ viết Completion Report cho **Epic lớn** hoặc **Quarterly Audit** | Không viết tay tài liệu dài cho mỗi PR nhỏ 10 dòng code. |
+| **Waterfall / V-Model / Enterprise / Regulated** | **Full formal report with Sign-Off signatures** | Required audit artifact before promoting to Production. |
+| **Agile / Scrum (Major Release / End of Epic / Mobile App Store Release)** | **Concise 1–2 page Confluence report + Slack link** | Essential for Mobile Apps (no instant rollback like Web) and payment/security features. |
+| **Kanban / Continuous Deployment (10 deploys/day)** | **Automated Release Gates in CI/CD**; write a Completion Report only for **major Epics** or **Quarterly Audits** | Avoids manual heavyweight paperwork for 10-line PRs. |
 
 ---
 
-## 5. Checklist Tự Review Trước Khi Gửi Báo Cáo Go / No-Go
+## 5. Self-Review Checklist
 
-- [ ] Toàn bộ tiêu chí **Exit Criteria** trong Test Plan đã được đối chiếu `Đạt / Chưa đạt` rõ ràng?
-- [ ] Mọi con số đã nhất quán 100% giữa Manual Report, Automation Report, Performance Report và Jira?
-- [ ] Các lỗi còn tồn (Deferred) đều có sự đồng thuận bằng văn bản của Product Owner?
-- [ ] Đã có kế hoạch **Canary / Feature Flag / Rollback / Monitoring** cho các Residual Risks?
+- [ ] Has every **Exit Criterion** from the Test Plan been evaluated clearly as `Met / Not Met`?
+- [ ] Are all metrics 100% consistent across the Manual Report, Automation Report, Performance Report, and Jira?
+- [ ] Does every Deferred defect have written approval from the Product Owner?
+- [ ] Is there a concrete **Canary / Feature Flag / Rollback / Monitoring** plan for every Residual Risk?
 
 ---
 
-[← Performance Test Report](performance-test-report.md) · [🏠 Trang chủ](../README.md) · [Ma trận chọn Template theo SDLC & Quy mô →](../guides/sdlc-and-team-size-matrix.md)
+[← Performance Test Report](performance-test-report.md) · [🏠 Home](../README.md) · [SDLC & Team Size Template Matrix →](../guides/sdlc-and-team-size-matrix.md)

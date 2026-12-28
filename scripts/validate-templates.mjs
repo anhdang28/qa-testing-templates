@@ -25,13 +25,15 @@ const requiredTemplates = [
 
 const requiredPatterns = [
   { label: 'ISTQB / ISO reference', regex: /ISTQB|ISO\/IEC/i },
-  { label: 'Real-world opening hook', regex: /Khi nào template này cứu bạn\?/i },
-  { label: 'Copy-paste template section', regex: /##\s+1\.\s+Mẫu Template Chuẩn/i },
-  { label: 'Concrete example section', regex: /##\s+2\.\s+Ví Dụ Thực Tế/i },
+  { label: 'Real-world opening hook', regex: /When does this template save you\?/i },
+  { label: 'Copy-paste template section', regex: /##\s+1\.\s+Production-Ready Template/i },
+  { label: 'Concrete example section', regex: /##\s+2\.\s+Filled Real-World Example/i },
   { label: 'Best practices / anti-patterns section', regex: /Best Practices/i },
-  { label: 'SDLC & team size fit section', regex: /Phù Hợp Với Mô Hình SDLC/i },
-  { label: 'Self-review checklist section', regex: /Checklist Tự Review/i },
+  { label: 'SDLC & team size fit section', regex: /SDLC/i },
+  { label: 'Self-review checklist section', regex: /Self-Review Checklist/i },
 ];
+
+const forbiddenStyleRegex = /\b(Pure JS|Pure JavaScript|Pure Node\.js|thuần Node\.js)\b/i;
 
 let errors = 0;
 
@@ -80,6 +82,20 @@ for (const file of mdFiles) {
   if (/\b(TODO|FIXME|TBD)\b/.test(text)) {
     console.error(`UNFINISHED PLACEHOLDER (TODO/FIXME/TBD) in ${rel}`);
     errors += 1;
+  }
+
+  // Verify no forbidden style phrases
+  if (forbiddenStyleRegex.test(text)) {
+    console.error(`FORBIDDEN STYLE PHRASE in ${rel}`);
+    errors += 1;
+  }
+
+  // Verify Mermaid blocks contain no raw HTML tags
+  for (const match of text.matchAll(/```mermaid\n([\s\S]*?)```/g)) {
+    if (/<\/?[a-z][^>]*>/i.test(match[1])) {
+      console.error(`RAW HTML TAG IN MERMAID BLOCK in ${rel}`);
+      errors += 1;
+    }
   }
 
   // Verify all relative links resolve to existing files

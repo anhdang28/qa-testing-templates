@@ -1,119 +1,119 @@
-# Template: Performance Test Report (Báo Cáo Kiểm Thử Hiệu Năng)
+# Template: Performance Test Report
 
-> **Chuẩn tham chiếu:** ISTQB CTFL v4.0.1 (Non-functional Testing — ISO/IEC 25010 Performance Efficiency) · ISTQB CT-PT (Performance Testing Syllabus).  
-> **Khi nào template này cứu bạn?** Toàn bộ Functional Test đều xanh mướt, nhưng đến đúng 00:00 Flash Sale có 150 khách bấm Checkout cùng giây thì hệ thống sập `503` vì nghẽn Database Connection Pool. **Performance Test Report** giúp bạn chứng minh năng lực chịu tải bằng số liệu biết nói (`p95/p99`, RPS, DB Lock) và chỉ thẳng nút cổ chai cho Backend tối ưu trước ngày mở bán.
+> **Reference Standard:** ISTQB CTFL v4.0.1 (Non-Functional Testing — ISO/IEC 25010 Performance Efficiency) · ISTQB CT-PT (Performance Testing Syllabus).  
+> **When does this template save you?** Every functional test is green, yet at 00:00 on Flash Sale night, 150 shoppers click Checkout in the same second and the system crashes with `503` because the Database Connection Pool is exhausted. A **Performance Test Report** proves load capacity with hard data (`p95/p99`, RPS, DB locks) and pinpoints the exact bottleneck for Backend to optimize before launch day.
 
 > [!IMPORTANT]
-> **Nguyên tắc sống còn của QA Performance (Middle / Senior):**
-> 1. **Không bao giờ dùng `Average Latency` làm chỉ số duy nhất** — giá trị trung bình che lấp hoàn toàn 5% người dùng bị treo 8 giây. Luôn báo cáo **Percentiles (`p50`, `p90`, `p95`, `p99`)**.
-> 2. **Không bao giờ tự bịa ngưỡng `p95 < 200ms`** — mọi ngưỡng Pass/Fail phải xuất phát từ **SLO/SLA đã chốt** với Product/SRE dựa trên traffic thực tế hoặc mục tiêu chiến dịch.
-> 3. **Luôn đo đồng thời Client-side (k6/JMeter) VÀ Server-side (APM/CPU/DB)** — chỉ biết API chậm mà không biết nghẽn ở App CPU hay DB Lock thì Dev không có hướng tối ưu.
+> **Core Principles of Mid / Senior Performance QA:**
+> 1. **Never rely on `Average Latency` alone** — averages completely hide the 5% of users stuck waiting 8 seconds. Always report **Percentiles (`p50`, `p90`, `p95`, `p99`)**.
+> 2. **Never invent thresholds like `p95 < 200ms` out of thin air** — every Pass/Fail gate must come from an **agreed SLO/SLA** signed off with Product/SRE based on real traffic or campaign targets.
+> 3. **Always measure both Client-Side (k6/JMeter) AND Server-Side (APM/CPU/DB)** — knowing an API is slow without knowing whether the bottleneck is App CPU or a DB Lock leaves Dev guessing where to optimize.
 
 ---
 
-## 1. Mẫu Template Chuẩn (Copy-Paste Ready)
+## 1. Production-Ready Template (Copy-Paste Ready)
 
 ```markdown
-# Performance Test Report — <Tên Hệ Thống / Chiến Dịch / Release>
+# Performance Test Report — <System / Campaign / Release Name>
 
-| Thuộc tính | Nội dung |
+| Attribute | Details |
 | --- | --- |
-| **Loại kiểm thử** | `Load Test` / `Stress Test` / `Spike Test` / `Soak (Endurance) Test` |
-| **Mục tiêu & Nguồn SLO** | <Ví dụ: Chiến dịch Flash Sale 12/12 · SLO chốt bởi SRE & PO> |
-| **Build / Môi trường Test** | `<Perf-Staging · Commit SHA>` · So sánh cấu hình với Prod: `<100% / 50% scale>` |
-| **Công cụ & Load Generator** | `<k6 v0.5x / JMeter 5.6>` · Chạy từ: `<Dedicated Runner, CPU/RAM>` |
-| **Thời gian chạy** | `<YYYY-MM-DD HH:mm – HH:mm (UTC+7)>` |
-| **Kết luận tổng thể (Verdict)** | `✅ PASS SLO` / `⚠️ CONDITIONAL PASS` / `❌ FAIL SLO` |
+| **Test Type** | `Load Test` / `Stress Test` / `Spike Test` / `Soak (Endurance) Test` |
+| **Goal & SLO Source** | <Example: 12/12 Flash Sale Campaign · SLO signed off by SRE & PO> |
+| **Build / Test Environment** | `<Perf-Staging · Commit SHA>` · Hardware ratio vs. Prod: `<100% / 50% scale>` |
+| **Tool & Load Generator** | `<k6 v0.5x / JMeter 5.6>` · Run from: `<Dedicated Runner, CPU/RAM>` |
+| **Execution Window** | `<YYYY-MM-DD HH:mm – HH:mm (UTC+7)>` |
+| **Overall Verdict** | `✅ PASS SLO` / `⚠️ CONDITIONAL PASS` / `❌ FAIL SLO` |
 
-## 1. Mô hình tải & Dữ liệu nền (Workload Profile & Data Volume)
-- **Kịch bản phân bổ traffic (Mix):** <Ví dụ: 70% GET /products, 20% Cart, 10% POST /orders>
-- **Ramp-up / Steady State / Ramp-down:** <0 → N VUs trong 2m · Giữ tải 15m · Hạ tải 2m>
-- **Khối lượng dữ liệu DB nền:** <Số lượng rows trong bảng `products`, `orders`, `customers` — tránh test trên DB rỗng 10 dòng!>
+## 1. Workload Profile & Baseline Data Volume
+- **Traffic Mix:** <Example: 70% GET /products, 20% Cart, 10% POST /orders>
+- **Ramp-Up / Steady State / Ramp-Down:** <0 → N VUs over 2m · Hold 15m · Ramp down 2m>
+- **Baseline DB Row Counts:** <Row counts in `products`, `orders`, `customers` — never test against a 10-row empty DB!>
 
-## 2. Kết quả Client-Side đối chiếu SLO (Pass / Fail Gate)
-| Endpoint / Transaction | Target RPS | Actual RPS | p50 (ms) | p90 (ms) | p95 (ms) | p99 (ms) | Error Rate | Ngưỡng SLO | Kết quả |
+## 2. Client-Side Results vs. SLO (Pass / Fail Gate)
+| Endpoint / Transaction | Target RPS | Actual RPS | p50 (ms) | p90 (ms) | p95 (ms) | p99 (ms) | Error Rate | SLO Threshold | Verdict |
 | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | --- | :---: |
 | `GET /products` | 0 | 0 | 0 | 0 | 0 | 0 | 0% | `p95 < ...ms, err < ...%` | PASS/FAIL |
 | `POST /orders` | 0 | 0 | 0 | 0 | 0 | 0 | 0% | `p95 < ...ms, err < ...%` | PASS/FAIL |
 
-## 3. Phân tích lỗi HTTP & Timeout (Error Breakdown)
-| HTTP Status / Error Type | Số lượng | % Tổng request | Endpoint ảnh hưởng | Triệu chứng ghi nhận |
-| --- | :---: | :---: | --- | --- |
+## 3. HTTP Error & Timeout Breakdown
+| HTTP Status / Error Type | Count | % of Total Requests | Affected Endpoint | Observed Symptom |
+| --- | :---: | :---: | :---: | --- |
 | `504 Gateway Timeout` / `409` / `500` | 0 | 0% | <...> | <...> |
 
-## 4. Giám sát tài nguyên hệ thống (Server-Side Observability)
-| Thành phần | CPU Peak (%) | Memory Peak (%) | Chỉ số đặc thù (DB Conn Pool / Lock Wait / GC / Queue Lag) | Trạng thái |
+## 4. Server-Side Observability
+| Component | CPU Peak (%) | Memory Peak (%) | Specific Metrics (DB Conn Pool / Lock Wait / GC / Queue Lag) | Status |
 | --- | :---: | :---: | --- | :---: |
 | App Service Pods (`N` replicas) | 0% | 0% | Event loop lag / Heap trend | OK / Bottleneck |
 | Database (PostgreSQL / MySQL) | 0% | 0% | Active connections / Slow queries / Row lock wait | OK / Bottleneck |
-| Load Generator (Kiểm tra không bị nghẽn ngược) | 0% | 0% | Phải `< 75%` để đảm bảo kết quả đo đáng tin | OK |
+| Load Generator (Verify not saturated) | 0% | 0% | Must stay `< 75%` to ensure trustworthy measurements | OK |
 
-## 5. Điểm nghẽn phát hiện & Khuyến nghị tối ưu (Bottlenecks & Action Items)
-1. **Bottleneck #1:** <Triệu chứng + Bằng chứng APM/DB + Đề xuất fix + Owner>
+## 5. Bottlenecks Found & Optimization Recommendations (Action Items)
+1. **Bottleneck #1:** <Symptom + APM/DB Evidence + Recommended Fix + Owner>
 
-## 6. Giới hạn môi trường & So sánh với lần chạy trước (Baseline Comparison)
-- <Ghi rõ sự khác biệt giữa Perf-Env và Production (ví dụ: ví ABC dùng stub latency 150ms cố định)>
+## 6. Environment Limitations & Baseline Comparison
+- <Document differences between Perf-Env and Production (e.g., Wallet ABC uses a stub with fixed 150ms latency)>
 ```
 
 ---
 
-## 2. Ví Dụ Thực Tế Đã Điền (MiniShop — Load & Spike Test Trước Flash Sale)
+## 2. Filled Real-World Example (MiniShop — Pre-Flash Sale Load & Spike Test)
 
-### Performance Test Report — MiniShop Checkout v2.4 (Load Test 150 RPS)
-- **Loại test:** Load Test (15 phút steady state) + Spike Test (nhảy lên 300 RPS trong 2 phút).
-- **Môi trường:** `perf-staging` (`commit 7e57e01`) · 2 App pods (`2 vCPU / 4GB RAM`), PostgreSQL 16 (`4 vCPU / 16GB RAM`, pool max `40`). *Cấu hình bằng 50% Production.*
-- **Dữ liệu DB nền:** `50.000` sản phẩm, `2.000.000` đơn hàng lịch sử, `200.000` khách hàng.
-- **Công cụ:** `k6 v0.54` chạy trên Load Generator riêng (CPU peak `32%` — không bị nghẽn phía client).
-- **Verdict:** `❌ FAIL SLO` *(Đạt SLO ở Catalog, nhưng **vượt ngưỡng `p95` và `error rate` ở `POST /orders`** khi tải vượt 120 RPS do tranh chấp row lock tồn kho trên SKU hot).*
+### Performance Test Report — MiniShop Checkout v2.4 (150 RPS Load Test)
+- **Test Type:** Load Test (15-minute steady state) + Spike Test (jump to 300 RPS for 2 minutes).
+- **Environment:** `perf-staging` (`commit 7e57e01`) · 2 App pods (`2 vCPU / 4GB RAM`), PostgreSQL 16 (`4 vCPU / 16GB RAM`, max pool `40`). *Sized at 50% of Production.*
+- **Baseline DB Data:** `50,000` products, `2,000,000` historical orders, `200,000` customers.
+- **Tooling:** `k6 v0.54` running on a dedicated Load Generator (CPU peak `32%` — no client-side saturation).
+- **Verdict:** `❌ FAIL SLO` *(Catalog meets SLO, but **`POST /orders` breaches both `p95` and `error rate`** above 120 RPS due to inventory row-lock contention on hot SKUs).*
 
-#### 1. Kết quả đối chiếu SLO (Steady State 150 RPS · 15 phút)
+#### 1. Results vs. SLO (Steady State 150 RPS · 15 Minutes)
 
-| Endpoint | Mix | Actual RPS | p50 (ms) | p90 (ms) | p95 (ms) | p99 (ms) | Error Rate | Ngưỡng SLO đã chốt | Kết quả |
+| Endpoint | Mix | Actual RPS | p50 (ms) | p90 (ms) | p95 (ms) | p99 (ms) | Error Rate | Agreed SLO Threshold | Verdict |
 | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | --- | :---: |
 | `GET /products?page=1&pageSize=20` | 70% | 105.2 | 24 | 52 | **78** | 145 | 0.00% | `p95 < 150ms`, `err < 0.1%` | **PASS** |
 | `POST /carts` + `POST /carts/{id}/items` | 20% | 29.8 | 41 | 88 | **124** | 230 | 0.04% | `p95 < 250ms`, `err < 0.5%` | **PASS** |
-| `POST /orders` *(10% Hot SKU)* | 10% | 14.6 | 190 | 640 | **1.180** | 2.850 | **3.40%** | `p95 < 400ms`, `err < 0.5%` | **FAIL** |
+| `POST /orders` *(10% Hot SKU)* | 10% | 14.6 | 190 | 640 | **1,180** | 2,850 | **3.40%** | `p95 < 400ms`, `err < 0.5%` | **FAIL** |
 
-#### 2. Phân tích Server-Side & Điểm Nghẽn Gốc (Root Cause)
-- **App Service Pods:** CPU peak `48%`, RAM ổn định `56%` (không memory leak) → App chưa chạm trần.
-- **PostgreSQL 16:** CPU peak `62%`, nhưng **`active_connections` chạm trần `40/40`** và `lock_wait_time` tăng vọt ở câu lệnh `UPDATE products SET stock = stock - $1 WHERE id = 'SKU-HOT'` khi nhiều giao dịch giữ row lock trong lúc gọi đồng bộ tới stub ví ABC (`150ms` latency)!
-- **Error Breakdown (`3.40%` ở `POST /orders`):** `2.9%` là `503 DB Connection Pool Exhausted`, `0.5%` là `504 Gateway Timeout`. *(Lưu ý: `409 insufficient_stock` hợp lệ khi hết hàng được tách riêng, không tính vào lỗi hệ thống.)*
+#### 2. Server-Side Analysis & Root Cause
+- **App Service Pods:** CPU peak `48%`, RAM steady at `56%` (no memory leak) → App tier is not the bottleneck.
+- **PostgreSQL 16:** CPU peak `62%`, but **`active_connections` maxed out at `40/40`** and `lock_wait_time` spiked on `UPDATE products SET stock = stock - $1 WHERE id = 'SKU-HOT'` while concurrent transactions held row locks during a synchronous outbound call to the Wallet ABC stub (`150ms` latency)!
+- **Error Breakdown (`3.40%` on `POST /orders`):** `2.9%` `503 DB Connection Pool Exhausted`, `0.5%` `504 Gateway Timeout`. *(Note: expected `409 insufficient_stock` responses when stock runs out are tracked separately and excluded from system error rate.)*
 
-#### 3. Khuyến nghị hành động (Action Plan)
-1. **Tách lời gọi ví ABC ra khỏi DB Transaction giữ row lock (`@be-lead` — P0):** Commit bước tạo đơn `PENDING_PAYMENT` + reservation trước, sau đó mới gọi `POST /payments/intents` ra ngoài transaction.
-2. **Tăng `pgbouncer` / connection pool tuning + bổ sung index `idx_orders_customer_idempotency` (`@sre` — P1).**
-3. **Chạy lại Load Test xác nhận (Retest):** Sau khi tối ưu, chạy lại đúng profile `150 RPS` và so sánh delta `p95` / `error rate`.
+#### 3. Recommended Action Plan
+1. **Decouple the Wallet ABC call from the row-locking DB Transaction (`@be-lead` — P0):** Commit `PENDING_PAYMENT` order creation + stock reservation first, then invoke `POST /payments/intents` outside the transaction.
+2. **Tune `pgbouncer` / connection pool + add index `idx_orders_customer_idempotency` (`@sre` — P1).**
+3. **Run Confirmation Load Test (Retest):** After optimization, re-run the exact `150 RPS` profile and compare delta `p95` / `error rate`.
 
 ---
 
-## 3. Best Practices & Anti-patterns Cần Tránh
+## 3. Best Practices & Anti-Patterns to Avoid
 
-| Nên làm (Best Practice) | Tránh làm (Anti-pattern) |
+| Best Practice (Do) | Anti-Pattern (Avoid) |
 | --- | --- |
-| **Seed dữ liệu DB sát thực tế** (hàng trăm nghìn/triệu dòng) trước khi đo hiệu năng | Chạy Load Test trên DB chỉ có 5 dòng dữ liệu → query full table scan vẫn trả 5ms (kết quả ảo!) |
-| **Kiểm tra tài nguyên của chính Load Generator** (`CPU < 75%`, không hết ephemeral port) | Load generator bị quá tải rồi đổ lỗi cho server chậm |
-| **Phân tách lỗi nghiệp vụ hợp lệ** (`409` hết hàng, `429` rate limit có chủ đích) khỏi **lỗi hệ thống (`5xx` / timeout)** | Gộp `409` hết hàng vào `Error Rate` làm sai bản chất báo cáo |
-| Ghi rõ **cấu hình phần cứng môi trường test so với Production** và không tự nhân tuyến tính (`50% cấu hình = 50% tải`) | Suy diễn *"Staging 2 pod chịu 150 RPS nên Production 4 pod chắc chắn chịu 300 RPS"* (DB thường là nút cổ chai chung!) |
+| **Seed production-like DB volumes** (hundreds of thousands/millions of rows) before measuring performance | Running a Load Test against a 5-row DB where full table scans still return in 5ms (illusory numbers!) |
+| **Monitor the Load Generator's own resources** (`CPU < 75%`, no ephemeral port exhaustion) | Saturating the load generator and blaming the server for slow latency |
+| **Separate valid business rejections** (`409` out of stock, intentional `429` rate limits) from **system errors (`5xx` / timeouts)** | Lumping `409` out-of-stock responses into `Error Rate`, distorting system health |
+| Document **test-environment hardware vs. Production** and avoid assuming linear scaling (`50% hardware = 50% capacity`) | Extrapolating *"Staging with 2 pods handles 150 RPS, so Production with 4 pods will handle 300 RPS"* (the shared DB is usually the true bottleneck!) |
 
 ---
 
-## 4. Phù Hợp Với Mô Hình SDLC & Quy Mô Team Nào?
+## 4. Which SDLC Models & Team Sizes Fit Best?
 
-| Mô hình / Quy mô | Khi nào cần dùng? | Vì sao? |
+| Model / Team Size | When to Use | Why? |
 | --- | --- | --- |
-| **Hệ thống E-Commerce / Fintech / High-Traffic / SaaS có SLA** | **Bắt buộc trước Flash Sale, ra mắt tính năng ghi DB nặng hoặc đổi kiến trúc** | Lỗi hiệu năng & DB lock không bao giờ lộ ra ở Functional Test 1 người dùng. |
-| **Team CI/CD trưởng thành (Có k6 / Artillery)** | **Bản rút gọn (Automated Trend)** chạy smoke performance nhẹ hằng tuần + **Bản đầy đủ** trước release lớn | Phát hiện sớm regression tốc độ truy vấn (ví dụ Dev vô tình thêm N+1 query). |
-| **Startup MVP < 100 user / Internal tool tải thấp** | **Chưa cần Load Test quy mô lớn** (chỉ cần kiểm tra slow query cơ bản & giới hạn paging) | Đầu tư đúng thời điểm thay vì tối ưu sớm (premature optimization). |
+| **E-Commerce / Fintech / High-Traffic / SLA-Bound SaaS** | **Mandatory before Flash Sales, write-heavy DB features, or architecture changes** | Concurrency bottlenecks and DB lock contention never appear in single-user functional testing. |
+| **Mature CI/CD Teams (k6 / Artillery)** | **Lightweight automated trend** (weekly smoke performance) + **Full report** before major releases | Catches query speed regressions early (e.g., an accidental N+1 query introduced in a PR). |
+| **Early MVP Startups (< 100 users) / Low-Traffic Internal Tools** | **Skip full-scale Load Testing** (focus on basic slow-query checks and pagination limits) | Invest effort at the right stage instead of premature optimization. |
 
 ---
 
-## 5. Checklist Tự Review Performance Report
+## 5. Self-Review Checklist
 
-- [ ] Báo cáo đã ghi đủ **`p50 / p90 / p95 / p99`, RPS và Error Rate** đối chiếu với **SLO đã chốt**?
-- [ ] Có nêu rõ khối lượng dữ liệu DB nền, cấu hình phần cứng môi trường test và tỷ lệ so với Production?
-- [ ] Có dữ liệu **Server-Side** (CPU, RAM, DB connections, lock wait) để giải thích nguyên nhân nghẽn thay vì chỉ đưa con số latency?
-- [ ] Đã xác nhận **Load Generator không bị nghẽn cổ chai** trong quá trình bắn tải?
+- [ ] Does the report include **`p50 / p90 / p95 / p99`, RPS, and Error Rate** measured against an **agreed SLO**?
+- [ ] Are baseline DB data volumes, test environment hardware specs, and the ratio to Production clearly stated?
+- [ ] Is **Server-Side telemetry** (CPU, RAM, DB connections, lock wait) included to explain the bottleneck rather than showing latency numbers alone?
+- [ ] Has the **Load Generator** been verified free of resource saturation during the test run?
 
 ---
 
-[← Automation Test Report](automation-test-report.md) · [🏠 Trang chủ](../README.md) · [Đọc tiếp: Test Completion / Release Summary Report →](test-completion-report.md)
+[← Automation Test Report](automation-test-report.md) · [🏠 Home](../README.md) · [Next: Test Completion / Release Summary Report →](test-completion-report.md)

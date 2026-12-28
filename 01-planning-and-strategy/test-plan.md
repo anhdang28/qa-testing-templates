@@ -1,131 +1,131 @@
-# Template: Test Plan (Kế Hoạch Kiểm Thử)
+# Template: Test Plan
 
-> **Chuẩn tham chiếu:** ISTQB CTFL v4.0.1 (Chương 5.1 — Test Planning) · ISO/IEC/IEEE 29119-3 (Project / Release Test Plan).  
-> **Khi nào template này cứu bạn?** Trước ngày Go-Live 2 tiếng, bỗng có người hỏi *"Ủa em chưa test hoàn tiền trên app mobile à?"* trong khi tính năng đó vốn không nằm trong đợt release này. Một bản **Test Plan** sắc gọn chốt rõ `In-Scope / Out-of-Scope`, rủi ro, lịch trình và tiêu chí Go/No-Go sẽ giúp bạn bảo vệ đội QA khỏi "scope creep" và những cuộc tranh cãi phút chót.
+> **Standard Reference:** ISTQB CTFL v4.0.1 (Chapter 5.1 — Test Planning) · ISO/IEC/IEEE 29119-3 (Project / Release Test Plan).  
+> **When does this template save you?** Two hours before Go-Live, someone suddenly asks *"Wait, didn't you test refunds on the mobile app?"* — even though mobile wasn't part of this release. A sharp **Test Plan** locks in `In-Scope / Out-of-Scope`, risks, schedule, and Go/No-Go criteria up front, shielding QA from scope creep and last-minute blame games.
 
 > [!IMPORTANT]
-> Theo ISTQB, **Test Planning không phải việc làm một lần rồi cất tủ** — Test Plan là tài liệu sống (*living document*), được cập nhật khi scope thay đổi, rủi ro mới xuất hiện hoặc tiến độ thực tế lệch kế hoạch.
+> Per ISTQB, **Test Planning is not a one-and-done ceremony** — a Test Plan is a *living document* updated whenever scope shifts, new risks emerge, or actual execution diverges from the schedule.
 
 ---
 
-## 1. Mẫu Template Chuẩn (Copy-Paste Ready)
+## 1. Production-Ready Template (Copy-Paste Ready)
 
 ```markdown
-# Test Plan — <Tên Release / Epic / Dự Án>
+# Test Plan — <Release / Epic / Project Name>
 
-| Thuộc tính | Nội dung |
+| Attribute | Details |
 | --- | --- |
-| Phiên bản & Ngày cập nhật | v1.0 · YYYY-MM-DD |
-| Liên kết yêu cầu (PRD / Epic / RFC) | <Link Jira Epic / Spec vX.Y> |
-| Test Strategy tham chiếu | <Link Test Strategy sản phẩm> |
-| Người lập / Người duyệt | <QA Owner> / <PM, Eng Lead, QA Lead> |
-| Mục tiêu Go-Live | <YYYY-MM-DD> |
+| Version & Last Updated | v1.0 · YYYY-MM-DD |
+| Requirements Link (PRD / Epic / RFC) | <Jira Epic / Spec vX.Y Link> |
+| Referenced Test Strategy | <Product Test Strategy Link> |
+| Author / Approvers | <QA Owner> / <PM, Eng Lead, QA Lead> |
+| Target Go-Live | <YYYY-MM-DD> |
 
-## 1. Mục tiêu kiểm thử (Test Objectives)
-- Liệt kê 3–5 mục tiêu cụ thể mà đợt kiểm thử này phải xác minh được trước khi release.
+## 1. Test Objectives
+- List 3–5 concrete objectives this test cycle must verify before release.
 
-## 2. Phạm vi kiểm thử (Scope)
-### 2.1 In-Scope (Sẽ kiểm thử)
-- Tính năng mới: <...>
-- Luồng ảnh hưởng cần Regression: <...>
-- Loại kiểm thử: Functional (Manual/API/UI), DB Integrity, Security cơ bản, Performance (nếu có).
+## 2. Test Scope
+### 2.1 In-Scope
+- New features: <...>
+- Impacted areas requiring regression: <...>
+- Test types: Functional (Manual/API/UI), DB Integrity, baseline Security, Performance (if applicable).
 
-### 2.2 Out-of-Scope (KHÔNG kiểm thử & Lý do rõ ràng)
-- <Hạng mục A> — Lý do: <không thay đổi code / thuộc phase 2 / đội khác chịu trách nhiệm>.
+### 2.2 Out-of-Scope (Explicitly Excluded & Rationale)
+- <Item A> — Rationale: <no code changes / deferred to Phase 2 / owned by another team>.
 
-## 3. Phân tích rủi ro & Kế hoạch giảm thiểu (Product & Project Risks)
-| ID | Loại rủi ro | Mô tả rủi ro | Impact | Likelihood | Biện pháp giảm thiểu (Mitigation) | Owner |
+## 3. Risk Analysis & Mitigation Plan (Product & Project Risks)
+| ID | Risk Type | Description | Impact | Likelihood | Mitigation Action | Owner |
 | --- | --- | --- | :---: | :---: | --- | --- |
-| R-01 | Product | <Sai tiền / trùng đơn khi retry> | High | Medium | <Ưu tiên test P0 idempotency + DB audit> | QA |
-| R-02 | Project | <Sandbox ví bên thứ 3 bàn giao trễ> | High | High | <Dùng mock/fake wallet test luồng lỗi trước; chốt deadline sandbox T-3 ngày> | Dev/PM |
+| R-01 | Product | <Incorrect billing / duplicate orders on retry> | High | Medium | <Prioritize P0 idempotency tests + DB audit> | QA |
+| R-02 | Project | <Third-party wallet sandbox delivered late> | High | High | <Use mock/fake wallet for failure paths first; set sandbox cutoff at T-3 days> | Dev/PM |
 
-## 4. Môi trường, Công cụ & Dữ liệu kiểm thử
-- **Môi trường:** Staging (`https://staging...`), Build/Branch `<...>`, Browser/OS matrix `<Chrome, Safari iOS...>`.
-- **Dữ liệu test:** Tài khoản test riêng (Buyer/Admin), SKU cô lập, phương án reset dữ liệu.
-- **Công cụ:** Jira/Xray, Playwright, Postman/Newman, k6, GitHub Actions.
+## 4. Test Environment, Tools & Data
+- **Environment:** Staging (`https://staging.minishop.test`), Build/Branch `<...>`, Browser/OS matrix `<Chrome, Safari iOS...>`.
+- **Test Data:** Dedicated test accounts (Buyer/Admin), isolated SKUs, data reset procedure.
+- **Tooling:** Jira/Xray, Playwright, Postman/Newman, k6, GitHub Actions.
 
-## 5. Tiêu chí Bắt đầu, Tạm dừng & Kết thúc (Entry / Suspension / Exit Criteria)
-- **Entry Criteria (Điều kiện bắt đầu test):**
-  - Spec/Contract đã freeze và giải quyết hết câu hỏi P0 trong Stakeholder Q&A Log.
-  - Dev hoàn tất code, Unit test PASS >= ngưỡng quy định, deploy thành công lên Staging & Smoke test xanh.
-- **Suspension & Resumption Criteria (Tạm dừng & Tiếp tục):**
-  - Tạm dừng khi môi trường Staging down > 2 giờ hoặc có lỗi Blocker chặn > 50% luồng chính (ví dụ Login/Checkout chết).
-  - Tiếp tục sau khi Dev deploy bản vá và Smoke test xác nhận xanh lại.
-- **Exit Criteria (Điều kiện đề xuất Go-Live):**
-  - 100% P0 test cases đã thực thi và PASS (có evidence, không tính retry-pass chưa điều tra).
-  - >= 95% P1 test cases PASS; 0 lỗi Critical/Blocker đang mở.
-  - Mọi lỗi Medium/Low còn tồn đều có ticket, workaround và được PM/PO chấp nhận Residual Risk bằng văn bản.
+## 5. Entry, Suspension & Exit Criteria
+- **Entry Criteria (Ready to Start Testing):**
+  - Spec/Contract frozen and all P0 questions resolved in the Stakeholder Q&A Log.
+  - Dev implementation complete, Unit tests PASS >= threshold, Staging deploy succeeded & Smoke tests green.
+- **Suspension & Resumption Criteria:**
+  - Suspend testing if Staging is down > 2 hours or a Blocker breaks > 50% of core flows (e.g., Login/Checkout broken).
+  - Resume once Dev deploys a fix and Smoke tests confirm stability.
+- **Exit Criteria (Ready to Recommend Go-Live):**
+  - 100% of P0 test cases executed and PASS (with evidence; excludes uninvestigated retry-passes).
+  - >= 95% of P1 test cases PASS; 0 open Critical/Blocker defects.
+  - Every remaining Medium/Low defect has a tracked ticket, workaround, and written Residual Risk sign-off from PM/PO.
 
-## 6. Lịch trình & Phân công nhân lực (Schedule & Resources)
-| Giai đoạn | Thời gian | Đầu ra (Deliverables) | Người phụ trách |
+## 6. Schedule & Resource Allocation
+| Phase | Timeline | Deliverables | Owner |
 | --- | --- | --- | --- |
 | Refinement & Test Analysis | Day 1–2 | Q&A Log, Test Scenarios | QA + PO + Dev |
-| Test Design & Automation Prep | Day 3–4 | Test Cases, Checklist, API/UI scripts | QA |
-| Test Execution (Cycle 1 & Bug Fix) | Day 5–7 | Bug Reports, Daily Progress Report | QA + Dev |
-| Regression, Perf & Sign-off | Day 8–9 | Test Completion Report (Go/No-Go) | QA Lead + PM |
+| Test Design & Automation Prep | Day 3–4 | Test Cases, Checklists, API/UI scripts | QA |
+| Test Execution (Cycle 1 & Bug Fixes) | Day 5–7 | Bug Reports, Daily Progress Report | QA + Dev |
+| Regression, Perf & Sign-Off | Day 8–9 | Test Completion Report (Go/No-Go) | QA Lead + PM |
 
-## 7. Sản phẩm bàn giao (Test Deliverables)
-- Stakeholder Q&A Log, Test Scenarios/Cases/Checklist, Automated Test Suite PR, Bug Reports, Execution Reports (Manual/Auto/Perf), Test Completion Report.
+## 7. Test Deliverables
+- Stakeholder Q&A Log, Test Scenarios/Cases/Checklists, Automated Test Suite PR, Bug Reports, Execution Reports (Manual/Auto/Perf), Test Completion Report.
 ```
 
 ---
 
-## 2. Ví Dụ Thực Tế Đã Điền (Release v2.4 — MiniShop Tích Hợp Ví Điện Tử ABC)
+## 2. Filled Real-World Example (Release v2.4 — MiniShop ↔ Wallet ABC Integration)
 
-### Test Plan — Release v2.4: Thanh Toán Qua Ví Điện Tử ABC
-- **PRD / Contract:** `PRD-240 (v1.3)` · **API Contract:** `MiniShop-WalletABC-OpenAPI v1.1` · **Mục tiêu Go-Live:** `2026-12-18`.
+### Test Plan — Release v2.4: Wallet ABC Payment Integration
+- **PRD / Contract:** `PRD-240 (v1.3)` · **API Contract:** `MiniShop-WalletABC-OpenAPI v1.1` · **Target Go-Live:** `2026-12-18`.
 
-#### 1. Phạm vi (Scope)
+#### 1. Scope
 - **In-Scope:**
-  - Tạo `POST /payments/intents`, nhận & xác thực HMAC-SHA256 `POST /webhooks/wallet-abc`, cập nhật trạng thái `PENDING_PAYMENT → PAID / FAILED`, đối soát `orders` ↔ `payments` ledger.
-  - Regression toàn bộ luồng Checkout cũ (`POST /orders`, idempotency, tồn kho, hủy đơn pending).
+  - Create `POST /payments/intents`, receive & verify HMAC-SHA256 `POST /webhooks/wallet-abc`, transition states `PENDING_PAYMENT → PAID / FAILED`, reconcile `orders` ↔ `payments` ledgers.
+  - Full regression of legacy Checkout flows (`POST /orders`, idempotency, inventory deduction, canceling pending orders).
 - **Out-of-Scope:**
-  - Hoàn tiền một phần (Partial Refund) — chuyển sang Release v2.5.
-  - Hiệu năng trên App Mobile Native (chưa bật feature flag cho Mobile trong v2.4).
+  - Partial Refunds — deferred to Release v2.5.
+  - Native Mobile App performance (feature flag remains disabled on Mobile for v2.4).
 
-#### 2. Bảng Rủi ro Trọng tâm
+#### 2. Key Risks
 
-| ID | Loại | Rủi ro | Impact | Likelihood | Biện pháp giảm thiểu |
+| ID | Type | Risk | Impact | Likelihood | Mitigation |
 | --- | --- | --- | :---: | :---: | --- |
-| `R-01` | Product | Webhook ví ABC gửi lặp 2 lần gây cộng 2 dòng payment ledger | High | High | Tự động hóa test duplicate `eventId` + kiểm `UNIQUE(provider_reference)` ở DB |
-| `R-02` | Product | Khách hủy đơn ngay thời điểm ví ABC đã thu tiền (race condition) | High | Medium | Chốt state machine `CANCELLED ↔ PAID` với PO trước khi code; test race trên staging |
-| `R-03` | Project | Sandbox ví ABC chỉ mở giờ hành chính và thường bảo trì cuối tuần | Medium | High | Tách test logic webhook bằng fake signing fixture trong CI; chạy sandbox vào Thứ 3–5 |
+| `R-01` | Product | Wallet ABC delivers a duplicate webhook, inserting 2 payment ledger rows | High | High | Automate duplicate `eventId` tests + assert `UNIQUE(provider_reference)` in DB |
+| `R-02` | Product | Buyer cancels an order right as Wallet ABC captures funds (race condition) | High | Medium | Lock in `CANCELLED ↔ PAID` state machine with PO before coding; run race tests on staging |
+| `R-03` | Project | Wallet ABC sandbox is only online during business hours and goes down for weekend maintenance | Medium | High | Test webhook verification logic in CI via fake signing fixtures; schedule sandbox runs Tue–Thu |
 
-#### 3. Entry & Exit Criteria cụ thể
-- **Entry:** Đã ký chốt 5 câu hỏi mở trong [Stakeholder Q&A Log](stakeholder-qa-log.md); PR vượt qua GitHub Actions `Fast smoke checks` + `Regression suite`; Staging có dữ liệu seed SKU `SKU-RED` cô lập.
-- **Exit:** 100% 18 case P0 (Auth, Checkout Idempotency, Webhook Signature/Replay/Duplicate, DB Reconciliation) PASS; 0 lỗi Critical/Blocker mở; Performance test `POST /orders` đạt `p95 < 400ms`, `error rate < 0.5%` ở tải 100 RPS; hoàn tất [Test Completion Report](../04-reporting/test-completion-report.md).
+#### 3. Concrete Entry & Exit Criteria
+- **Entry:** All 5 open questions resolved in the [Stakeholder Q&A Log](stakeholder-qa-log.md); PR passes GitHub Actions `Fast smoke checks` + `Regression suite`; Staging seeded with isolated `SKU-RED` inventory.
+- **Exit:** 100% of 18 P0 cases (Auth, Checkout Idempotency, Webhook Signature/Replay/Duplicate, DB Reconciliation) PASS; 0 open Critical/Blocker bugs; Performance test on `POST /orders` meets `p95 < 400ms` and `error rate < 0.5%` at 100 RPS; completed [Test Completion Report](../04-reporting/test-completion-report.md).
 
 ---
 
-## 3. Best Practices & Anti-patterns Cần Tránh
+## 3. Best Practices & Anti-Patterns to Avoid
 
-| Nên làm (Best Practice) | Tránh làm (Anti-pattern) |
+| Best Practice (Do) | Anti-Pattern (Avoid) |
 | --- | --- |
-| Viết rõ mục **Out-of-Scope** và gửi PM/PO xác nhận sớm — đây là "khiên bảo vệ" QA khi phát sinh tranh cãi về phạm vi | Bỏ trống Out-of-Scope khiến mọi người mặc định QA đã test tất cả mọi thứ |
-| Tách bạch **Product Risk** (lỗi phần mềm) và **Project Risk** (thiếu môi trường, chậm bàn giao, đổi spec) | Chỉ liệt kê rủi ro kỹ thuật mà quên rủi ro thiếu sandbox / trễ timeline |
-| Đặt **Exit Criteria đo lường được** gắn với mức độ rủi ro (100% P0, 0 Critical) thay vì "% tổng case" | Ghi *"100% test cases PASS"* một cách cứng nhắc (1 lỗi typo Low cũng chặn release?) |
-| Bổ sung **Suspension Criteria** để QA có cơ sở chính thức dừng test khi build quá nát | Cố gắng test trên một bản build chết tính năng Login gây lãng phí nhân lực |
+| Explicitly write **Out-of-Scope** and get early PM/PO confirmation — it's QA's shield against scope disputes | Leaving Out-of-Scope blank, letting everyone assume QA tested the entire platform |
+| Separate **Product Risks** (software defects) from **Project Risks** (missing environments, late handoffs, spec churn) | Listing only technical bugs while ignoring sandbox downtime or schedule compression |
+| Define **measurable, risk-tied Exit Criteria** (100% P0, 0 Critical) instead of a flat "% of total cases" | Writing *"100% test cases PASS"* rigidly (should one Low typo really block a release?) |
+| Include **Suspension Criteria** so QA has formal authority to halt testing on a broken build | Grinding through a build with broken Login and burning hours of team capacity |
 
 ---
 
-## 4. Phù Hợp Với Mô Hình SDLC & Quy Mô Team Nào?
+## 4. Which SDLC Models & Team Sizes Fit Best?
 
-| Mô hình / Quy mô | Hình thức áp dụng | Vì sao? |
+| Model / Team Size | How to Apply | Why? |
 | --- | --- | --- |
-| **Waterfall / V-Model** | **Đầy đủ 100% (Master + Level Test Plan)** | Giai đoạn test tách biệt và kéo dài, cần cam kết tài nguyên, lịch trình và ký duyệt chặt chẽ từ đầu. |
-| **Agile / Scrum (Team 2–5 QA)** | **Lightweight Release / Epic Test Plan (1–2 trang trên Confluence/Jira)** | Không viết Test Plan cho từng User Story nhỏ lẻ; chỉ viết ở cấp **Epic / Major Release** để đồng bộ rủi ro, scope và môi trường. |
-| **Kanban / Continuous Delivery** | **Template siêu gọn trong PR / Feature Ticket** | Release diễn ra hàng ngày nên kế hoạch test rút gọn thành Scope + Risk + Automated Gates ngay trên ticket. |
-| **Enterprise / Regulated (Ngân hàng, Bảo hiểm)** | **Bắt buộc bản đầy đủ + Lưu vết phê duyệt** | Đáp ứng yêu cầu kiểm toán quy trình phát hành và kiểm soát rủi ro đa phòng ban. |
+| **Waterfall / V-Model** | **100% Full (Master + Level Test Plans)** | Dedicated, lengthy test phases demand formal resource commitments, schedules, and early sign-offs. |
+| **Agile / Scrum (2–5 QA)** | **Lightweight Release / Epic Test Plan (1–2 pages in Confluence/Jira)** | Never write a Test Plan for small User Stories; write one at the **Epic / Major Release** level to align scope, risks, and environments. |
+| **Kanban / Continuous Delivery** | **Ultra-lean block inside the PR / Feature Ticket** | With daily deploys, planning condenses into Scope + Risk + Automated Gates directly on the ticket. |
+| **Enterprise / Regulated (Banking, Insurance)** | **Mandatory Full + Auditable Approval Trail** | Satisfies release governance audits and cross-departmental risk controls. |
 
 ---
 
-## 5. Checklist Tự Review Trước Khi Gửi Stakeholder
+## 5. Self-Review Checklist Before Sharing
 
-- [ ] Mục `Out-of-Scope` đã liệt kê rõ những thứ không test và lý do chưa?
-- [ ] Có đủ cả **Product Risk** lẫn **Project Risk** kèm phương án giảm thiểu thực tế?
-- [ ] Tiêu chí Entry / Suspension / Exit có rõ ràng, đo được và khả thi không?
-- [ ] Đã gửi cho PM, Dev Lead và QA Lead review **trước** khi bắt đầu giai đoạn Execution?
+- [ ] Does `Out-of-Scope` explicitly list excluded items along with clear rationale?
+- [ ] Are both **Product Risks** and **Project Risks** covered with realistic mitigations?
+- [ ] Are Entry / Suspension / Exit criteria clear, measurable, and enforceable?
+- [ ] Has it been shared with PM, Dev Lead, and QA Lead for review **before** execution begins?
 
 ---
 
-[← Test Strategy](test-strategy.md) · [🏠 Trang chủ](../README.md) · [Đọc tiếp: Q&A Log với Stakeholder →](stakeholder-qa-log.md)
+[← Test Strategy](test-strategy.md) · [🏠 Home](../README.md) · [Next: Stakeholder Q&A Log →](stakeholder-qa-log.md)
